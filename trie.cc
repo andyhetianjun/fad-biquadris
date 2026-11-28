@@ -1,0 +1,1 @@
+// declare the TrieNode structure for command prefix resolution from a2q3

@@ -1,0 +1,1 @@
+// declare GraphicsDisplay observer using X11 (see the handout)

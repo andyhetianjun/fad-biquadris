@@ -1,0 +1,1 @@
+// for command-line options, inits the game, starts the input loop

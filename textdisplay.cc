@@ -1,0 +1,1 @@
+// declare TextDisplay observer
