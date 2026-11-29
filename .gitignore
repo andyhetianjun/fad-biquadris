@@ -1,0 +1,24 @@
+# Compiled object files
+*.o
+
+# C++20 module cache
+gcm.cache/
+*.gcm
+
+# Compiled executables
+/biquadris
+/graphicsdemo
+
+# Debugging files
+*.core
+core
+core.*
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Operating system files
+.DS_Store
+Thumbs.db
