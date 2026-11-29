@@ -4,6 +4,8 @@ export module basicboard;
 import board;
 
 export class BasicBoard : public Board {
+    // make a class called LandedBlock
+    
     // todo: choose grid, block storage, current/next ownership, scoring interface.
     public:
     int clearRows();
