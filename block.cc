@@ -7,6 +7,12 @@ export class Block {
     virtual ~Block() = default;
     void rotateCW();
     void rotateCCW();
+
+    char getType() const;
+    int getGeneratedLevel() const;
+    bool isHeavy() const;
+
+    const std::vector<Position> &getCells() const;
 }
 
 export class IBlock : public Block{
