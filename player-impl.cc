@@ -1,1 +1,72 @@
-// impleemnt player actions, level changes, block progression
+module player;
+import <memory>;
+import <string>;
+import board;
+import block;
+import view;
+import level;
+import basicboard;
+import levelfactory;
+
+using namespace std;
+
+Player::Player(int startLevel, const string sequenceFile)
+    : board{make_unique<BasicBoard>()}, level{makeLevel(startLevel, sequenceFile)}, sequenceFile{sequenceFile}, startLevel{startLevel} {}
+
+int Player::getScore() const { return score; }
+
+void Player::restart() {
+    // todo
+}
+
+void Player::levelUp() {
+    // todo
+}
+
+void Player::levelDown() {
+    // todo
+}
+
+MoveResult Player::move(Direction, int) {
+    // todo
+}
+
+MoveResult Player::rotate(Rotation, int) {
+    // todo
+}
+
+TurnResult Player::drop() {
+    // todo
+}
+
+bool Player::replaceCurrentBlock(char) {
+    // todo
+}
+
+void Player::applyBlind() {
+    // todo
+}
+
+void Player::applyHeavy() {
+    // todo
+}
+
+void Player::setRandom() {
+    // todo
+}
+
+void Player::setNoRandom(const string&) {
+    // todo
+}
+
+PlayerView Player::draw() const {
+    // todo
+}
+
+void Player::addScore(const DropResult&) {
+    // todo
+}
+
+void Player::removeEffects() {
+    // todo
+}

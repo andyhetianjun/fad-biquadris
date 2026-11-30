@@ -1,12 +1,14 @@
 // manages the physical board state
 
 export module basicboard;
+import <memory>;
+import <map>;
+import <vector>;
 import board;
 import view;
 import block;
 
 export class BasicBoard : public Board {
-    // make a class called LandedBlock
     struct LandedBlock {
         std::unique_ptr<Block> block;
         int remainingCells;
@@ -18,13 +20,19 @@ export class BasicBoard : public Board {
     int nextBlockId = 1;
     std::map<int, LandedBlock> landedBlocks;
     bool canPlace(const std::vector<Position>& cells, Position anchor) const;
-    
-    
-    // todo: choose grid, block storage, current/next ownership, scoring interface.
-    public:
-    
 
+   public:
+    MoveResult move(Direction dir, int multiplier) override;
+    MoveResult rotate(Rotation dir, int multipler) override;
+    DropResult drop() override;
+    DropResult clearRows() override;
 
-    int clearRows();
-    // todo: movement, rotation, collision, placement, drawing
-}
+    bool spawnBlock(std::unique_ptr<Block> block) override;
+    bool replaceCurrentBlock(std::unique_ptr<Block> block) override;
+
+    DropResult dropStar(std::unique_ptr<Block> block) override;
+
+    bool tryMoveDown() override;
+
+    BoardView draw() const override;
+};
