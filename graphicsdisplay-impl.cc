@@ -1,1 +1,6 @@
-// implement graphical rendering using course window module
+module graphicsdisplay;
+import view;
+
+void GraphicsDisplay::notify(const GameView&) {
+    //todo
+}
