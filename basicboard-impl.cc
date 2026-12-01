@@ -24,18 +24,175 @@ bool BasicBoard::canPlace(const std::vector<Position>& cells, Position anchor) c
 
     return true;
 }
-MoveResult BasicBoard::move(Direction, int) {
-    // todo
+
+MoveResult BasicBoard::move(Direction dir, int multiplier) {
+    MoveResult result;
+
+    if (!currentBlock || multiplier <= 0) {
+        return result;
+    }
+
+    int dx = 0;
+    int dy = 0;
+
+    switch (dir) {
+        case Direction::Left:
+            dx = -1;
+            break;
+        case Direction::Right:
+            dx = 1;
+            break;
+        case Direction::Down:
+            dy = -1;
+            break;
+    }
+
+    for (int i = 0; i < multiplier; ++i) {
+        Position candidate{
+            currentPosition.x + dx,
+            currentPosition.y + dy};
+
+        if (!canPlace(currentBlock->getCells(), candidate)) {
+            break;
+        }
+
+        currentPosition = candidate;
+        result.moved = true;
+    }
+
+    // heaviness for blocks generated at levels 3 and 4.
+    if (currentBlock->isHeavy()) {
+        if (tryMoveDown()) {
+            result.moved = true;
+        }
+    }
+
+    return result;
 }
-MoveResult BasicBoard::rotate(Rotation, int) {
-    // todo
+
+MoveResult BasicBoard::rotate(Rotation dir, int multiplier) {
+    MoveResult result;
+
+    if (!currentBlock || multiplier <= 0) {
+        return result;
+    }
+
+    bool clockwise = (dir == Rotation::Clockwise);
+
+    for (int i = 0; i < multiplier; ++i) {
+        std::vector<Position> candidate =
+            currentBlock->rotatedCells(clockwise);
+
+        if (!canPlace(candidate, currentPosition)) {
+            break;
+        }
+
+        if (clockwise) {
+            currentBlock->rotateCW();
+        } else {
+            currentBlock->rotateCCW();
+        }
+
+        result.moved = true;
+    }
+
+    if (currentBlock->isHeavy()) {
+        if (tryMoveDown()) {
+            result.moved = true;
+        }
+    }
+
+    return result;
 }
+
 DropResult BasicBoard::drop() {
-    // todo
+    if (!currentBlock) {
+        return {};
+    }
+
+    // Move the block down as far as possible.
+    while (tryMoveDown()) {}
+
+    int id = nextBlockId++; // This makes sure that every landed block gets a unique ID
+
+    int remainingCells = static_cast<int>(currentBlock->getCells().size());
+
+    // Record the block's ID in the grid.
+    for (const Position& cell : currentBlock->getCells()) {
+        int x = currentPosition.x + cell.x;
+        int y = currentPosition.y + cell.y;
+
+        grid[y][x] = id;
+    }
+
+    // Transfer ownership to landedBlocks.
+    landedBlocks.emplace(
+        id,
+        LandedBlock{std::move(currentBlock), remainingCells}
+    );
+
+    DropResult result = clearRows();
+    result.placed = true;
+
+    return result;
 }
+
 DropResult BasicBoard::clearRows() {
-    // todo
+    DropResult result;
+
+    int y = 0;
+
+    while (y < BoardHeight) {
+        bool full = true;
+
+        // Check whether the row is full.
+        for (int x = 0; x < BoardWidth; ++x) {
+            if (grid[y][x] == 0) {
+                full = false;
+                break;
+            }
+        }
+
+        if (!full) {
+            ++y;
+            continue;
+        }
+
+        // Update the remaining cell count of each block.
+        for (int x = 0; x < BoardWidth; ++x) {
+            int id = grid[y][x];
+
+            LandedBlock& landed = landedBlocks.at(id);
+
+            --landed.remainingCells;
+
+            if (landed.remainingCells == 0) {
+                result.clearedBlockLevels.push_back(
+                    landed.block->getGeneratedLevel()
+                );
+
+                landedBlocks.erase(id);
+            }
+        }
+
+        // Shift every row above the cleared row down.
+        for (int row = y; row < BoardHeight - 1; ++row) {
+            for (int x = 0; x < BoardWidth; ++x) {
+                grid[row][x] = grid[row + 1][x];
+            }
+        }
+
+        // Empty the top row.
+        for (int x = 0; x < BoardWidth; ++x) {
+            grid[BoardHeight - 1][x] = 0;
+        }
+
+        ++result.rowsCleared;
+    }
+
+    return result;
 }
+
 bool BasicBoard::spawnBlock(std::unique_ptr<Block> block) {
     Position spawn{0, SpawnY};
 
@@ -48,16 +205,30 @@ bool BasicBoard::spawnBlock(std::unique_ptr<Block> block) {
 
     return true;
 }
-bool BasicBoard::replaceCurrentBlock(std::unique_ptr<Block> block) {
 
+bool BasicBoard::replaceCurrentBlock(std::unique_ptr<Block> block) {
     return spawnBlock(std::move(block));
 }
+
 DropResult BasicBoard::dropStar(std::unique_ptr<Block>) {
-    // todo
+    return {}; // todo
 }
+
 bool BasicBoard::tryMoveDown() {
-    // todo
+    if (!currentBlock) {
+        return false;
+    }
+
+    Position candidate{currentPosition.x, currentPosition.y - 1};
+
+    if (!canPlace(currentBlock->getCells(), candidate)) {
+        return false;
+    }
+
+    currentPosition = candidate;
+    return true;
 }
+
 BoardView BasicBoard::draw() const {
     BoardView result;
 

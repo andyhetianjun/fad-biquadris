@@ -3,6 +3,8 @@
 module block;
 import <vector>;
 import <memory>;
+import <stdexcept>;
+import <utility>;
 
 // Coordinates will be normalized to the lower-left corner of the grid.
 

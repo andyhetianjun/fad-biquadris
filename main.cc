@@ -3,6 +3,7 @@
 import <iostream>;
 import <memory>;
 import <vector>;
+import <string>;
 import block;
 import view;
 import board;
@@ -31,7 +32,23 @@ void printBlock(const Block& b) {
     }
 }
 
+void printBoard(const BasicBoard& board) {
+    BoardView result = board.draw();
+
+    cout << "-----------" << endl;
+
+    for (int y = BoardHeight - 1; y >= 0; --y) {
+        for (int x = 0; x < BoardWidth; ++x) {
+            cout << result.cells[y][x];
+        }
+        cout << endl;
+    }
+
+    cout << "-----------" << endl;
+}
+
 int main() {
+    // testing block rotate
     auto b = makeBlock('J', 0);
 
     cout << "Original:" << endl;
@@ -53,23 +70,51 @@ int main() {
     b->rotateCCW();
     printBlock(*b);
 
+
+    // test basic board
     BasicBoard board;
 
-    if (!board.spawnBlock(makeBlock('J', 0))) {
-        cout << "Spawn failed" << endl;
-        return 1;
-    }
+    board.spawnBlock(makeBlock('I', 0));
 
-    BoardView result = board.draw();
+    printBoard(board);
 
-    cout << "-----------" << endl;
+    string cmd;
 
-    for (int y = BoardHeight - 1; y >= 0; --y) {
-        for (int x = 0; x < BoardWidth; ++x) {
-            cout << result.cells[y][x];
+    while (cin >> cmd) {
+        if (cmd == "left") {
+            board.move(Direction::Left, 1);
+        } else if (cmd == "right") {
+            board.move(Direction::Right, 1);
+        } else if (cmd == "down") {
+            board.move(Direction::Down, 1);
+        } else if (cmd == "clockwise") {
+            board.rotate(Rotation::Clockwise, 1);
+        } else if (cmd == "counterclockwise") {
+            board.rotate(Rotation::CounterClockwise, 1);
+        } else if (cmd == "drop") {
+            DropResult result = board.drop();
+
+            cout << "Rows cleared: "
+                 << result.rowsCleared << endl;
+
+            cout << "Blocks cleared: "
+                 << result.clearedBlockLevels.size() << endl;
+
+            if (!board.spawnBlock(makeBlock('I', 0))) {
+                cout << "Game over" << endl;
+                break;
+            }
+        } else if (cmd == "I" || cmd == "J" ||
+                   cmd == "L" || cmd == "O" ||
+                   cmd == "S" || cmd == "Z" ||
+                   cmd == "T") {
+            if (!board.replaceCurrentBlock(
+                    makeBlock(cmd[0], 0))) {
+                cout << "Game over" << endl;
+                break;
+            }
         }
-        cout << endl;
-    }
 
-    cout << "-----------" << endl;
+        printBoard(board);
+    }
 }
