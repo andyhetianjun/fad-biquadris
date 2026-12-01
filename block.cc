@@ -9,7 +9,7 @@ using namespace std;
 export struct Position {
     int x;
     int y;
-}
+};
 // Coordinates will be normalized to the lower-left corner of the grid.
 
 export class Block {
@@ -30,7 +30,7 @@ export class Block {
     int getGeneratedLevel() const;
     bool isHeavy() const;
     const std::vector<Position>& getCells() const;
-}
+};
 
 export class IBlock : public Block {
    public:
@@ -39,37 +39,37 @@ export class IBlock : public Block {
 
 export class JBlock : public Block {
    public:
-    explicit IBlock(int level);
+    explicit JBlock(int level);
 };
 
 export class LBlock : public Block {
    public:
-    explicit IBlock(int level);
+    explicit LBlock(int level);
 };
 
 export class OBlock : public Block {
    public:
-    explicit IBlock(int level);
+    explicit OBlock(int level);
 };
 
 export class SBlock : public Block {
    public:
-    explicit IBlock(int level);
+    explicit SBlock(int level);
 };
 
 export class ZBlock : public Block {
    public:
-    explicit IBlock(int level);
+    explicit ZBlock(int level);
 };
 
 export class TBlock : public Block {
    public:
-    explicit IBlock(int level);
+    explicit TBlock(int level);
 };
 
 export class StarBlock : public Block {
    public:
-    explicit IBlock(int level);
+    explicit StarBlock(int level);
 };
 
 export unique_ptr<Block> makeBlock(char type, int level);

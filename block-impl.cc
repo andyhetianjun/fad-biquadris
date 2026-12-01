@@ -9,25 +9,49 @@ import <memory>;
 Block::Block(char type, int generatedLevel, std::vector<Position> cells, bool heavy)
     : cells{std::move(cells)}, type{type}, generatedLevel{generatedLevel}, heavy{heavy} {}
 
-char Block::getType() const { return type }
+char Block::getType() const { return type; }
 
 int Block::getGeneratedLevel() const { return generatedLevel; }
 
 bool Block::isHeavy() const { return heavy; }
 
-const std::vector<Position> &Block::getCells() const { reutrn cells; }
+const std::vector<Position> &Block::getCells() const { return cells; }
 
 
-std::vector<Position> Block::rotatedCells(bool) const {
-    //todo
+std::vector<Position> Block::rotatedCells(bool clockwise) const {
+    int width = 0;
+    int height = 0;
+
+    for (const Position& cell : cells) {
+        if (cell.x + 1 > width) width = cell.x + 1;
+        if (cell.y + 1 > height) height = cell.y + 1;
+    }
+
+    std::vector<Position> result;
+
+    for (const Position& cell : cells) {
+        if (clockwise) {
+            result.push_back({
+                cell.y,
+                width - 1 - cell.x
+            });
+        } else {
+            result.push_back({
+                height - 1 - cell.y,
+                cell.x
+            });
+        }
+    }
+
+    return result;
 }
 
 void Block::rotateCW() {
-    //todo
+    cells = rotatedCells(true);
 }
 
 void Block::rotateCCW(){
-    //todo;
+    cells = rotatedCells(false);
 }
 
 // cell positions are normalized to the bottom-left corner ((0,0) is the bottom left)

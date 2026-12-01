@@ -1,9 +1,52 @@
 // for command-line options, inits the game, starts the input loop
 
 import <iostream>;
+import <memory>;
+import <vector>;
+import block;
 
 using namespace std;
 
+void printBlock(const Block& b) {
+    char grid[4][4];
+
+    for (int y = 0; y < 4; ++y) {
+        for (int x = 0; x < 4; ++x) {
+            grid[y][x] = '.';
+        }
+    }
+
+    for (const Position& cell : b.getCells()) {
+        grid[cell.y][cell.x] = b.getType();
+    }
+
+    for (int y = 3; y >= 0; --y) {
+        for (int x = 0; x < 4; ++x) {
+            cout << grid[y][x];
+        }
+        cout << endl;
+    }
+}
+
 int main() {
-    cout << "biquadris hello" << endl;
+    auto b = makeBlock('J', 0);
+
+    cout << "Original:" << endl;
+    printBlock(*b);
+
+    cout << "Clockwise:" << endl;
+    b->rotateCW();
+    printBlock(*b);
+
+    cout << "Counterclockwise:" << endl;
+    b->rotateCCW();
+    printBlock(*b);
+
+    cout << "Counterclockwise:" << endl;
+    b->rotateCCW();
+    printBlock(*b);
+
+    cout << "Counterclockwise:" << endl;
+    b->rotateCCW();
+    printBlock(*b);
 }
