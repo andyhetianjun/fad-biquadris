@@ -74,7 +74,12 @@ int main() {
     // test basic board
     BasicBoard board;
 
-    board.spawnBlock(makeBlock('I', 0));
+    // Hard coded sequence
+    char sequence[] = {'I', 'J', 'L', 'O', 'S', 'Z', 'T'};
+    int index = 0;
+
+
+    board.spawnBlock(makeBlock(sequence[index], 0));
 
     printBoard(board);
 
@@ -100,7 +105,9 @@ int main() {
             cout << "Blocks cleared: "
                  << result.clearedBlockLevels.size() << endl;
 
-            if (!board.spawnBlock(makeBlock('I', 0))) {
+            index = (index + 1) % 7;
+
+            if (!board.spawnBlock(makeBlock(sequence[index], 0))) {
                 cout << "Game over" << endl;
                 break;
             }
