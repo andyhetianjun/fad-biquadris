@@ -4,6 +4,9 @@ import <iostream>;
 import <memory>;
 import <vector>;
 import block;
+import view;
+import board;
+import basicboard;
 
 using namespace std;
 
@@ -49,4 +52,24 @@ int main() {
     cout << "Counterclockwise:" << endl;
     b->rotateCCW();
     printBlock(*b);
+
+    BasicBoard board;
+
+    if (!board.spawnBlock(makeBlock('J', 0))) {
+        cout << "Spawn failed" << endl;
+        return 1;
+    }
+
+    BoardView result = board.draw();
+
+    cout << "-----------" << endl;
+
+    for (int y = BoardHeight - 1; y >= 0; --y) {
+        for (int x = 0; x < BoardWidth; ++x) {
+            cout << result.cells[y][x];
+        }
+        cout << endl;
+    }
+
+    cout << "-----------" << endl;
 }

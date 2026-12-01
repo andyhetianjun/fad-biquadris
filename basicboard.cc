@@ -18,7 +18,7 @@ export class BasicBoard : public Board {
     std::unique_ptr<Block> currentBlock;
     Position currentPosition{0, SpawnY};
     int nextBlockId = 1;
-    std::map<int, LandedBlock> landedBlocks;
+    std::map<int, LandedBlock> landedBlocks; // maps ints to Blocks
     bool canPlace(const std::vector<Position>& cells, Position anchor) const;
 
    public:

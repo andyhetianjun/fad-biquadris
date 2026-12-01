@@ -30,7 +30,7 @@ export class Board {
     virtual DropResult drop() = 0;
     virtual DropResult clearRows() = 0;
 
-    virtual bool spwanBlock(std::unique_ptr<Block> block) = 0;
+    virtual bool spawnBlock(std::unique_ptr<Block> block) = 0;
     virtual bool replaceCurrentBlock(std::unique_ptr<Block> block) = 0;
 
     virtual DropResult dropStar(std::unique_ptr<Block> block) = 0;
