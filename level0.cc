@@ -17,5 +17,4 @@ export class Level0 : public Level {
     int getNumber() const override;
 
     std::unique_ptr<Block> createBlock() override;
-    // todo: cycle through the sequence file
-}
+};

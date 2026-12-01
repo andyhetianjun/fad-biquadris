@@ -8,6 +8,7 @@ import block;
 import view;
 import board;
 import basicboard;
+import level0;
 
 using namespace std;
 
@@ -74,12 +75,10 @@ int main() {
     // test basic board
     BasicBoard board;
 
-    // Hard coded sequence
-    char sequence[] = {'I', 'J', 'L', 'O', 'S', 'Z', 'T'};
-    int index = 0;
+    // level0 test
+    Level0 level0{"sequence1.txt"};
 
-
-    board.spawnBlock(makeBlock(sequence[index], 0));
+    board.spawnBlock(level0.createBlock());
 
     printBoard(board);
 
@@ -105,9 +104,7 @@ int main() {
             cout << "Blocks cleared: "
                  << result.clearedBlockLevels.size() << endl;
 
-            index = (index + 1) % 7;
-
-            if (!board.spawnBlock(makeBlock(sequence[index], 0))) {
+            if (!board.spawnBlock(level0.createBlock())) {
                 cout << "Game over" << endl;
                 break;
             }

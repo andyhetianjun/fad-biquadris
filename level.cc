@@ -15,4 +15,4 @@ export class Level{
     virtual void setNoRandom(const std::string& filename);
     virtual bool onDrop(int rowsCleared); // if true then request a StarBlock
     virtual void onPenaltyCleared(int rowsCleared);
-}
+};
