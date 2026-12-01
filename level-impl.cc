@@ -7,14 +7,14 @@ void Level::setRandom() {
 
 }
 
-void Level::setNoRandom(const std::string&) {
+void Level::setNoRandom(const std::string& filename) {
 
 }
 
-bool Level::onDrop(int) {
+bool Level::onDrop(int rowsCleared) {
     return false;
 }
 
-void Level::onPenaltyCleared(int) {
-    
+void Level::onPenaltyCleared(int rowsCleared) {
+
 }

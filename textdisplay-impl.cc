@@ -1,1 +1,6 @@
-// impleemnt side by side text rendering of both player's boards
+module textdisplay;
+import view;
+
+void TextDisplay::notify(const GameView& view) {
+    //todo;
+}

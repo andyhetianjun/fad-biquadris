@@ -27,11 +27,11 @@ void Player::levelDown() {
     // todo
 }
 
-MoveResult Player::move(Direction, int) {
+MoveResult Player::move(Direction dir, int multiplier) {
     // todo
 }
 
-MoveResult Player::rotate(Rotation, int) {
+MoveResult Player::rotate(Rotation dir, int multiplier) {
     // todo
 }
 
@@ -39,7 +39,7 @@ TurnResult Player::drop() {
     // todo
 }
 
-bool Player::replaceCurrentBlock(char) {
+bool Player::replaceCurrentBlock(char type) {
     // todo
 }
 
@@ -55,7 +55,7 @@ void Player::setRandom() {
     // todo
 }
 
-void Player::setNoRandom(const string&) {
+void Player::setNoRandom(const string& filename) {
     // todo
 }
 
@@ -63,7 +63,7 @@ PlayerView Player::draw() const {
     // todo
 }
 
-void Player::addScore(const DropResult&) {
+void Player::addScore(const DropResult& result) {
     // todo
 }
 

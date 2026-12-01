@@ -27,23 +27,23 @@ void Game::switchTurn() {
     // todo
 }
 
-void Game::move(Direction, int, std::istream&) {
+void Game::move(Direction dir, int multiplier, istream& in) {
     // todo
 }
 
-void Game::rotate(Rotation, int, std::istream&) {
+void Game::rotate(Rotation dir, int multiplier, istream& in) {
     // todo
 }
 
-void Game::drop(int, std::istream&) {
+void Game::drop(int multiplier, istream& in) {
     // todo
 }
 
-void Game::levelUp(int) {
+void Game::levelUp(int multiplier) {
     // todo
 }
 
-void Game::levelDown(int) {
+void Game::levelDown(int multiplier) {
     // todo
 }
 
@@ -51,7 +51,7 @@ void Game::setRandom() {
     // todo
 }
 
-void Game::setNoRandom(const std::string&) {
+void Game::setNoRandom(const string& filename) {
     // todo
 }
 
@@ -59,11 +59,11 @@ void Game::replaceCurrentBlock(char) {
     // todo
 }
 
-void Game::attach(Observer&) {
+void Game::attach(Observer& observer) {
     // todo
 }
 
-void Game::detach(Observer&) {
+void Game::detach(Observer& observer) {
     // todo
 }
 
@@ -75,11 +75,11 @@ GameView Game::draw() const {
     // todo
 }
 
-void Game::finishDrop(std::istream&) {
+void Game::finishDrop(istream& in) {
     // todo
 }
 
-void Game::chooseSpecialAction(std::istream&) {
+void Game::chooseSpecialAction(istream& in) {
     // todo
 }
 
