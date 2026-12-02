@@ -1,5 +1,5 @@
 # GCC C++20 module build
-CXX = g++
+CXX = g++-14
 CXXFLAGS = -std=c++20 -fmodules-ts -Wall -Wextra -g
 LDLIBS = -lX11
 TARGET = biquadris
