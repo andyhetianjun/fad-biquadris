@@ -1,8 +1,8 @@
-// implement shared Level behavior
-
 module level;
 import <string>;
 import <fstream>;
+import <vector>;
+import <stdexcept>;
 
 void Level::setRandom() {}
 
@@ -14,7 +14,7 @@ bool Level::onDrop(int rowsCleared) {
 
 void Level::onPenaltyCleared(int rowsCleared) {}
 
-std::vector<char> readSequence(const std::string& filename) {
+std::vector<char> Level::readSequence(const std::string& filename) const {
     std::vector<char> sequence;
 
     std::ifstream file{filename};

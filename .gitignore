@@ -22,3 +22,6 @@ core.*
 # Operating system files
 .DS_Store
 Thumbs.db
+
+tests/
+test*
