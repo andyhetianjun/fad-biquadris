@@ -1,0 +1,50 @@
+# GCC C++20 module build
+CXX = g++
+CXXFLAGS = -std=c++20 -fmodules-ts -Wall -Wextra -g
+LDLIBS = -lX11
+TARGET = biquadris
+SOURCES = block.cc block-impl.cc view.cc board.cc board-impl.cc basicboard.cc basicboard-impl.cc level.cc level-impl.cc level0.cc level0-impl.cc observer.cc textdisplay.cc textdisplay-impl.cc main.cc  level1.cc level1-impl.cc level2.cc level2-impl.cc level3.cc level3-impl.cc level4.cc level4-impl.cc levelfactory.cc levelfactory-impl.cc
+OBJECTS = $(SOURCES:.cc=.o)
+HEADERS = cstdlib fstream iostream map memory stdexcept string utility vector
+
+.PHONY: all clean
+all: $(TARGET)
+
+$(TARGET): $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $(OBJECTS) -o $@ $(LDLIBS)
+
+gcm.cache/.headers: Makefile
+	$(CXX) $(CXXFLAGS) -c -x c++-system-header $(HEADERS)
+	@touch $@
+
+%.o: %.cc gcm.cache/.headers
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# Explicit module interface prerequisites
+block-impl.o: block.o
+view.o: block.o
+board.o: block.o view.o
+board-impl.o: board.o
+basicboard.o: block.o board.o view.o
+basicboard-impl.o: basicboard.o block.o board.o view.o
+level.o: block.o
+level-impl.o: level.o
+level0.o: block.o level.o
+level0-impl.o: block.o level0.o
+observer.o: view.o
+textdisplay.o: observer.o view.o
+textdisplay-impl.o: textdisplay.o view.o
+main.o: basicboard.o block.o board.o level.o levelfactory.o view.o
+level1.o: block.o level.o
+level1-impl.o: block.o level1.o
+level2.o: block.o level.o
+level2-impl.o: block.o level2.o
+level3.o: block.o level.o
+level3-impl.o: block.o level.o level3.o
+level4.o: block.o level.o
+level4-impl.o: block.o level.o level4.o
+levelfactory.o: level.o
+levelfactory-impl.o: level.o level0.o level1.o level2.o level3.o level4.o levelfactory.o
+
+clean:
+	rm -rf gcm.cache *.o $(TARGET)
