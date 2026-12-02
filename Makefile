@@ -51,7 +51,6 @@ level0-impl.o: block.o level0.o
 observer.o: view.o
 textdisplay.o: observer.o view.o
 textdisplay-impl.o: textdisplay.o view.o
-main.o: basicboard.o block.o board.o level.o levelfactory.o view.o
 level1.o: block.o level.o
 level1-impl.o: block.o level1.o
 level2.o: block.o level.o
@@ -70,6 +69,8 @@ heavy.o: board.o boarddecorator.o
 heavy-impl.o: heavy.o board.o boarddecorator.o
 player.o: board.o block.o level.o view.o
 player-impl.o: player.o board.o block.o view.o level.o basicboard.o levelfactory.o blind.o heavy.o
+main.o: board.o view.o player.o
+
 
 clean:
 	rm -rf gcm.cache *.o $(TARGET)

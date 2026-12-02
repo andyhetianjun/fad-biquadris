@@ -1,32 +1,47 @@
-// for command-line options, inits the game, starts the input loop
+// Temporary main for testing Player
 
 import <iostream>;
-import <memory>;
-import <vector>;
 import <string>;
 import <cstdlib>;
-import <utility>;
-import block;
-import view;
+import player;
 import board;
-import basicboard;
-import level;
-import levelfactory;
+import view;
 
 using namespace std;
 
-void printBlock(const Block& b) {
+
+// test; replaced printBlock and printBoard
+void printPlayer(const Player& player) {
+    PlayerView result = player.draw();
+
+    // draw board
+    cout << "Level: " << result.level << endl;
+    cout << "Score: " << result.score << endl;
+    cout << "-----------" << endl;
+
+    for (int y = BoardHeight - 1; y >= 0; --y) {
+        for (int x = 0; x < BoardWidth; ++x) {
+            cout << result.board.cells[y][x];
+        }
+        cout << endl;
+    }
+
+    cout << "-----------" << endl;
+
+    // draw next block.
     char grid[4][4];
 
     for (int y = 0; y < 4; ++y) {
         for (int x = 0; x < 4; ++x) {
-            grid[y][x] = '.';
+            grid[y][x] = ' ';
         }
     }
 
-    for (const Position& cell : b.getCells()) {
-        grid[cell.y][cell.x] = b.getType();
+    for (const auto& cell : result.nextCells) {
+        grid[cell.y][cell.x] = result.nextType;
     }
+
+    cout << "Next:" << endl;
 
     for (int y = 3; y >= 0; --y) {
         for (int x = 0; x < 4; ++x) {
@@ -36,143 +51,62 @@ void printBlock(const Block& b) {
     }
 }
 
-void printBoard(const BasicBoard& board) {
-    BoardView result = board.draw();
-
-    cout << "-----------" << endl;
-
-    for (int y = BoardHeight - 1; y >= 0; --y) {
-        for (int x = 0; x < BoardWidth; ++x) {
-            cout << result.cells[y][x];
-        }
-        cout << endl;
-    }
-
-    cout << "-----------" << endl;
-}
-
-// manual scoring test before player is implemented
-int calculateScore(const DropResult& result, int level) {
-    int points = 0;
-
-    if (result.rowsCleared > 0) {
-        int value = level + result.rowsCleared;
-        points += value * value;
-    }
-
-    for (int generatedLevel : result.clearedBlockLevels) {
-        int value = generatedLevel + 1;
-        points += value * value;
-    }
-
-    return points;
-}
-
-
+// test everything up to now: added player
 int main() {
     srand(123);
 
     int startLevel;
 
-    // testing the levels in single player
     cout << "Choose starting level (0-4): ";
 
-    if (!(cin >> startLevel) ||
-        startLevel < 0 || startLevel > 4) {
+    if (!(cin >> startLevel) || startLevel < 0 || startLevel > 4) { 
         cout << "Invalid level" << endl;
         return 1;
     }
 
-    BasicBoard board;
-    auto level = makeLevel(startLevel, "sequence1.txt");
-
-    int score = 0;
-
-    // test block generation
-    if (!board.spawnBlock(level->createBlock())) {
-        cout << "Game over" << endl;
-        return 0;
-    }
-
-    auto nextBlock = level->createBlock();
+    Player player{startLevel, "sequence1.txt"};
 
     string cmd;
-    while (true) {
-        cout << "Level: " << level->getNumber() << endl;
-        cout << "Score: " << score << endl;
+    bool gameOver = false;
 
-        printBoard(board);
-
-        cout << "Next:" << endl;
-        printBlock(*nextBlock);
+    while (!gameOver) {
+        printPlayer(player);  // prints everything
 
         if (!(cin >> cmd)) {
             break;
         }
 
+        MoveResult movement;
+        bool shouldDrop = false;
+
+        // commands
         if (cmd == "left") {
-            board.move(Direction::Left, 1);
+            movement = player.move(Direction::Left, 1);
 
         } else if (cmd == "right") {
-            board.move(Direction::Right, 1);
+            movement = player.move(Direction::Right, 1);
 
         } else if (cmd == "down") {
-            board.move(Direction::Down, 1);
+            movement = player.move(Direction::Down, 1);
 
         } else if (cmd == "clockwise") {
-            board.rotate(Rotation::Clockwise, 1);
+            movement = player.rotate(Rotation::Clockwise, 1);
 
         } else if (cmd == "counterclockwise") {
-            board.rotate(Rotation::CounterClockwise, 1);
+            movement = player.rotate(
+                Rotation::CounterClockwise, 1);
 
         } else if (cmd == "drop") {
-            DropResult result = board.drop();
+            shouldDrop = true;
 
-            score += calculateScore(result, level->getNumber());
-
-            cout << "Rows cleared: " << result.rowsCleared << endl;
-
-            cout << "Blocks cleared: " << result.clearedBlockLevels.size() << endl;
-
-            // Test level 4 StarBlock penalty.
-            if (level->onDrop(result.rowsCleared)) {
-                cout << "StarBlock penalty!" << endl;
-
-                DropResult penalty = board.dropStar(makeBlock('*', 4));
-
-                if (!penalty.placed) {
-                    cout << "Game over: StarBlock blocked"
-                         << endl;
-                    break;
-                }
-
-                score += calculateScore(penalty, level->getNumber());
-
-                level->onPenaltyCleared(penalty.rowsCleared);
-            }
-
-            // Test the next block.
-            if (!board.spawnBlock(std::move(nextBlock))) {
-                cout << "Game over" << endl;
-                break;
-            }
-
-            nextBlock = level->createBlock();
-
-
-            // testing the diff levels
         } else if (cmd == "levelup") {
-            if (level->getNumber() < 4) {
-                level = makeLevel(level->getNumber() + 1, "sequence1.txt");
-            }
+            player.levelUp();
 
         } else if (cmd == "leveldown") {
-            if (level->getNumber() > 0) {
-                level = makeLevel(level->getNumber() - 1, "sequence1.txt");
-            }
+            player.levelDown();
 
         } else if (cmd == "random") {
-            level->setRandom();
+            player.setRandom();
 
         } else if (cmd == "norandom") {
             string filename;
@@ -181,13 +115,22 @@ int main() {
                 break;
             }
 
-            level->setNoRandom(filename);
+            player.setNoRandom(filename);
 
         } else if (cmd == "I" || cmd == "J" || cmd == "L" || cmd == "O" || cmd == "S" || cmd == "Z" || cmd == "T") {
-            if (!board.replaceCurrentBlock(makeBlock(cmd[0], level->getNumber()))) {
-                cout << "Game over" << endl;
-                break;
+            if (!player.replaceCurrentBlock(cmd[0])) {
+                gameOver = true;
             }
+
+        // test the special effects
+        } else if (cmd == "blind") {
+            player.applyBlind();
+
+        } else if (cmd == "heavy") {
+            player.applyHeavy();
+
+        } else if (cmd == "restart") {
+            player.restart();
 
         } else if (cmd == "quit") {
             break;
@@ -195,8 +138,28 @@ int main() {
         } else {
             cout << "Invalid command" << endl;
         }
+
+        // Heavy can request an automatic drop.
+        if (!gameOver && (shouldDrop || movement.needsDrop)) {
+            TurnResult result = player.drop();
+
+            cout << "Rows cleared: " << result.ordinary.rowsCleared << endl;
+
+            cout << "Blocks cleared: " << result.ordinary.clearedBlockLevels.size() << endl;
+
+            if (result.penalty.placed) {
+                cout << "StarBlock penalty!" << endl;
+            }
+
+            gameOver = result.gameOver;
+        }
     }
 
-    printBoard(board);
-    cout << "Final score: " << score << endl;
+    printPlayer(player);  // prints everything
+
+    if (gameOver) {
+        cout << "Game over" << endl;
+    }
+
+    cout << "Final score: " << player.getScore() << endl;
 }

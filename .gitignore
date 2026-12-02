@@ -8,6 +8,8 @@ gcm.cache/
 # Compiled executables
 /biquadris
 /graphicsdemo
+tests/
+test*
 
 # Debugging files
 *.core
@@ -22,6 +24,3 @@ core.*
 # Operating system files
 .DS_Store
 Thumbs.db
-
-tests/
-test*

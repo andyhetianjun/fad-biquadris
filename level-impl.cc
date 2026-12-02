@@ -4,14 +4,17 @@ import <fstream>;
 import <vector>;
 import <stdexcept>;
 
+// empty implementation because only level 3 and 4 needs this (their impl overrides this)
 void Level::setRandom() {}
 
-void Level::setNoRandom(const std::string& filename) {}
+// empty implementation because only level 3 and 4 needs this (their impl overrides this)
+void Level::setNoRandom(const std::string& filename) {} 
 
-bool Level::onDrop(int rowsCleared) {
+bool Level::onDrop(int rowsCleared) {  // level4-impl overrides this
     return false;
 }
 
+// empty implementation because only level 4 needs this (its impl overrides this)
 void Level::onPenaltyCleared(int rowsCleared) {}
 
 std::vector<char> Level::readSequence(const std::string& filename) const {
