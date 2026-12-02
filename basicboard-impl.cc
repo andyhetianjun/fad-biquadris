@@ -211,7 +211,43 @@ bool BasicBoard::replaceCurrentBlock(std::unique_ptr<Block> block) {
 }
 
 DropResult BasicBoard::dropStar(std::unique_ptr<Block>) {
-    return {}; // todo
+    Position position{BoardWidth / 2, SpawnY};
+
+    if (!block || !canPlace(block->getCells(), position)) {
+        return {};  // If this happens, lose. 
+    }
+
+    // Move the StarBlock down as far as possible.
+    while (true) {
+        Position candidate{position.x, position.y - 1};
+
+        if (!canPlace(block->getCells(), candidate)) {
+            break;
+        }
+
+        position = candidate;
+    }
+
+    int id = nextBlockId++;
+
+    int remainingCells =
+        static_cast<int>(block->getCells().size());
+
+    // Record the block's ID in the grid.
+    for (const Position& cell : block->getCells()) {
+        int x = position.x + cell.x;
+        int y = position.y + cell.y;
+
+        grid[y][x] = id;
+    }
+
+    // transfer ownership to landedBlocks.
+    landedBlocks.emplace(id, LandedBlock{std::move(block), remainingCells});
+
+    DropResult result = clearRows();
+    result.placed = true;
+
+    return result;
 }
 
 bool BasicBoard::tryMoveDown() {

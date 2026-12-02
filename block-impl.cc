@@ -33,15 +33,9 @@ std::vector<Position> Block::rotatedCells(bool clockwise) const {
 
     for (const Position& cell : cells) {
         if (clockwise) {
-            result.push_back({
-                cell.y,
-                width - 1 - cell.x
-            });
+            result.push_back({cell.y, width - 1 - cell.x});
         } else {
-            result.push_back({
-                height - 1 - cell.y,
-                cell.x
-            });
+            result.push_back({height - 1 - cell.y, cell.x});
         }
     }
 

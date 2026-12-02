@@ -11,8 +11,6 @@ import level2;
 import level3;
 import level4;
 
-
-
 std::unique_ptr<Level> makeLevel(int n, const std::string& sequenceFile) {
     switch (n) {
         case 0: return std::make_unique<Level0>(sequenceFile);
