@@ -18,7 +18,7 @@ Level0::Level0(const std::string& filename) : sequenceFile{filename} {
 
     char blockIn;
     while (file >> blockIn) {
-        if (blockIn != 'I'|| blockIn != 'S'|| blockIn != 'Z'|| blockIn != 'J'|| blockIn != 'L'|| blockIn != 'T'|| blockIn != 'O'){
+        if (blockIn != 'I' && blockIn != 'S' && blockIn != 'Z' && blockIn != 'J' && blockIn != 'L' && blockIn != 'T' && blockIn != 'O'){
             throw std::runtime_error("Invalid sequence");
         }
         sequence.emplace_back(blockIn);
