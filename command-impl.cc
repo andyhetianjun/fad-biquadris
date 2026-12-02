@@ -8,39 +8,39 @@ import board;
 
 using namespace std;
 
-void MoveLeft::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void MoveLeft::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void MoveRight::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void MoveRight::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void MoveDown::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void MoveDown::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void RotateCW::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void RotateCW::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void RotateCCW::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void RotateCCW::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void Drop::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void Drop::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void LevelUp::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void LevelUp::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void LevelDown::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void LevelDown::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void Random::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void Random::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void NoRandom::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void NoRandom::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void ReplaceBlock::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void ReplaceBlock::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }
-void Restart::execute(Game& game, int multiplier, const string argument, istream& in) override {
+void Restart::execute(Game& game, int multiplier, const string argument, istream& in) {
     // todo
 }

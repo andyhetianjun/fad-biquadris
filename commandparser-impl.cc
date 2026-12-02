@@ -15,6 +15,6 @@ std::string CommandParser::resolve(const std::string& token) const {
     //todo
 }
 
-void CommandParser:parse(std::istream& in , Game& game) {
+void CommandParser::parse(std::istream& in, Game& game) {
     //todo
 }

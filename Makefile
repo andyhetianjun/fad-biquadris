@@ -3,7 +3,24 @@ CXX = g++-14
 CXXFLAGS = -std=c++20 -fmodules-ts -Wall -Wextra -g
 LDLIBS = -lX11
 TARGET = biquadris
-SOURCES = block.cc block-impl.cc view.cc board.cc board-impl.cc basicboard.cc basicboard-impl.cc level.cc level-impl.cc level0.cc level0-impl.cc observer.cc textdisplay.cc textdisplay-impl.cc main.cc  level1.cc level1-impl.cc level2.cc level2-impl.cc level3.cc level3-impl.cc level4.cc level4-impl.cc levelfactory.cc levelfactory-impl.cc
+SOURCES = block.cc block-impl.cc \
+		view.cc \
+		board.cc board-impl.cc \
+		basicboard.cc basicboard-impl.cc \
+		level.cc level-impl.cc \
+		level0.cc level0-impl.cc \
+		level1.cc level1-impl.cc \
+		level2.cc level2-impl.cc \
+		level3.cc level3-impl.cc \
+		level4.cc level4-impl.cc \
+		levelfactory.cc levelfactory-impl.cc \
+		boarddecorator.cc boarddecorator-impl.cc \
+		blind.cc blind-impl.cc \
+		heavy.cc heavy-impl.cc \
+		player.cc player-impl.cc \
+		observer.cc \
+		textdisplay.cc textdisplay-impl.cc \
+		main.cc
 OBJECTS = $(SOURCES:.cc=.o)
 HEADERS = cstdlib fstream iostream map memory stdexcept string utility vector
 
@@ -45,6 +62,14 @@ level4.o: block.o level.o
 level4-impl.o: block.o level.o level4.o
 levelfactory.o: level.o
 levelfactory-impl.o: level.o level0.o level1.o level2.o level3.o level4.o levelfactory.o
+boarddecorator.o: board.o block.o view.o
+boarddecorator-impl.o: boarddecorator.o board.o block.o view.o
+blind.o: board.o view.o boarddecorator.o
+blind-impl.o: blind.o board.o view.o boarddecorator.o
+heavy.o: board.o boarddecorator.o
+heavy-impl.o: heavy.o board.o boarddecorator.o
+player.o: board.o block.o level.o view.o
+player-impl.o: player.o board.o block.o view.o level.o basicboard.o levelfactory.o blind.o heavy.o
 
 clean:
 	rm -rf gcm.cache *.o $(TARGET)

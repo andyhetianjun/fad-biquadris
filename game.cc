@@ -21,7 +21,7 @@ export class Game {
 
     void finishDrop(istream& in);
     void chooseSpecialAction(istream& in);
-    void updateHighScore(0);
+    void updateHighScore();
 
    public:
     Game(int startLevel = 0, const string& file1 = "sequence1.txt", const string& file2 = "sequence2.txt");
@@ -49,4 +49,4 @@ export class Game {
     GameView draw() const;
 
     bool isGameOver() const;
-}
+};

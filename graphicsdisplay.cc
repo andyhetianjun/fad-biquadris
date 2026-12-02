@@ -10,4 +10,4 @@ export class GraphicsDisplay : public Observer {
 
    public:
     void notify(const GameView& view) override;
-}
+};
