@@ -3,6 +3,6 @@
 export module levelfactory;
 import <memory>;
 import <string>;
-improt level;
+import level;
 
 export std::unique_ptr<Level> makeLevel(int n, const std::string& sequenceFile);

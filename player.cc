@@ -13,7 +13,7 @@ export struct TurnResult {
     DropResult ordinary;
     DropResult penalty;
     bool gameOver = false;
-}
+};
 
 export class Player {
     unique_ptr<Board> board;

@@ -10,7 +10,7 @@ import levelfactory;
 
 using namespace std;
 
-Player::Player(int startLevel, const string sequenceFile)
+Player::Player(int startLevel, const string& sequenceFile)
     : board{make_unique<BasicBoard>()}, level{makeLevel(startLevel, sequenceFile)}, sequenceFile{sequenceFile}, startLevel{startLevel} {}
 
 int Player::getScore() const { return score; }

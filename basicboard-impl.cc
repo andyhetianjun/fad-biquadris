@@ -210,7 +210,7 @@ bool BasicBoard::replaceCurrentBlock(std::unique_ptr<Block> block) {
     return spawnBlock(std::move(block));
 }
 
-DropResult BasicBoard::dropStar(std::unique_ptr<Block>) {
+DropResult BasicBoard::dropStar(std::unique_ptr<Block> block) {
     Position position{BoardWidth / 2, SpawnY};
 
     if (!block || !canPlace(block->getCells(), position)) {
