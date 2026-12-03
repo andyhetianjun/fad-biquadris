@@ -16,73 +16,195 @@ Game::Game(int startLevel, const string& file1, const string& file2)
 bool Game::isGameOver() const { return gameOver; }
 
 void Game::play() {
-    // todo
+    notifyObservers();
 }
 
 void Game::restart() {
-    // todo
+    players[0].restart();
+    players[1].restart();
+
+    activePlayer = 0;
+    gameOver = false;
 }
 
 void Game::switchTurn() {
-    // todo
+    activePlayer = 1 - activePlayer;  // alternates between 0 and 1 (player 1 and player 2)
 }
 
 void Game::move(Direction dir, int multiplier, istream& in) {
-    // todo
+    if (gameOver || multiplier <= 0) return;
+
+    MoveResult result = players[activePlayer].move(dir, multiplier);
+
+    // Heavy effect may cause an automatic drop
+    if (result.needsDrop) {
+        finishDrop(in);
+    }
 }
 
 void Game::rotate(Rotation dir, int multiplier, istream& in) {
-    // todo
+    if (gameOver || multiplier <= 0) return;
+
+    MoveResult result = players[activePlayer].rotate(dir, multiplier);
+
+    // Heavy effect may cause an automatic drop
+    if (result.needsDrop) {
+        finishDrop(in);
+    }
 }
 
 void Game::drop(int multiplier, istream& in) {
-    // todo
-}
+    for (int i = 0; i < multiplier && !gameOver; ++i) {
+        finishDrop(in);
 
-void Game::levelUp(int multiplier) {
-    // todo
-}
-
-void Game::levelDown(int multiplier) {
-    // todo
-}
-
-void Game::setRandom() {
-    // todo
-}
-
-void Game::setNoRandom(const string& filename) {
-    // todo
-}
-
-void Game::replaceCurrentBlock(char) {
-    // todo
-}
-
-void Game::attach(Observer& observer) {
-    // todo
-}
-
-void Game::detach(Observer& observer) {
-    // todo
-}
-
-void Game::notifyObservers() {
-    // todo
-}
-
-GameView Game::draw() const {
-    // todo
+        if (!in) break;
+    }
 }
 
 void Game::finishDrop(istream& in) {
-    // todo
+    TurnResult result = players[activePlayer].drop();  // execute the drop command in Player
+
+    updateHighScore();  // preserve the high score
+
+    if (result.gameOver) {
+        gameOver = true;
+        return;   // if the game isn't over, continue
+    }
+
+    // clearing at least two rows triggers a special action
+    if (result.ordinary.rowsCleared >= 2) {
+        chooseSpecialAction(in);
+    }
+
+    if (!gameOver) {
+        switchTurn();
+    }
 }
 
 void Game::chooseSpecialAction(istream& in) {
-    // todo
+    Player& opponent = players[1 - activePlayer];
+
+    string action;
+
+    while (true) {
+        cout << "Choose a special action (blind, heavy, force): " << endl;
+
+        if (!(in >> action)) return;
+
+        if (action == "blind") {
+            opponent.applyBlind();
+            return;
+        } else if (action == "heavy") {
+            opponent.applyHeavy();
+            return;
+        } else if (action == "force") {
+            string type;
+
+            while (true) {
+                cout << "Choose a block to force: " << endl;
+
+                if (!(in >> type)) return;
+
+                // check if the input is a valid block
+                if (type.size() == 1 && string{"IJLOSTZ"}.find(type[0]) != string::npos) {
+                    if (!opponent.replaceCurrentBlock(type[0])) {
+                        gameOver = true;
+                    }
+
+                    return;
+                } else {
+                    cout << "Invalid block" << endl;
+                }
+            }
+        }  // to add more special actions, just add an else if branch
+
+        cout << "Invalid special action" << endl;  // player enter a special action again
+    }
+}
+
+void Game::levelUp(int multiplier) {
+    if (!gameOver) {
+        for (int i = 0; i < multiplier; ++i) {
+            players[activePlayer].levelUp();
+        }
+    }
+}
+
+void Game::levelDown(int multiplier) {
+    if (!gameOver) {
+        for (int i = 0; i < multiplier; ++i) {
+            players[activePlayer].levelDown();
+        }
+    }
+}
+
+void Game::setRandom() {
+    if (!gameOver) {
+        players[activePlayer].setRandom();
+    }
+}
+
+void Game::setNoRandom(const string& filename) {
+    if (!gameOver) {
+        players[activePlayer].setNoRandom(filename);
+    }
+}
+
+void Game::replaceCurrentBlock(char type) {
+    //  If the replaced block cannot fit into the board, then the player automatically loses
+    if (!gameOver && !players[activePlayer].replaceCurrentBlock(type)) {
+        gameOver = true;
+    }
+}
+
+void Game::attach(Observer& observer) {
+    for (Observer* existing : observers) {
+        if (existing == &observer) {  // prevent the same observer from being attached twice
+            return;
+        }
+    }
+
+    observers.push_back(&observer);  // attach the observer
+}
+
+void Game::detach(Observer& observer) {
+    for (auto it = observers.begin(); it != observers.end(); ++it) {  // Iterator for vector (vector of observers)
+        if (*it == &observer) {
+            observers.erase(it);
+            return;
+        }
+    }
+}
+
+void Game::notifyObservers() {
+    // collect the current game information needed by the displays
+    GameView snapshot = getView();
+
+    // Notify each observer using the same game view
+    // Each observer decides how to display the information.
+    for (Observer* observer : observers) {
+        observer->notify(snapshot);
+    }
+}
+
+GameView Game::getView() const {  // was originally called draw in the UML but getView is a better name
+    GameView result;
+
+    // collect both players' board, level, score, and next block
+    result.players[0] = players[0].draw();
+    result.players[1] = players[1].draw();
+
+    // include info managed by Game and not Player
+    result.highScore = highScore;
+    result.activePlayer = activePlayer;
+
+    return result;
 }
 
 void Game::updateHighScore() {
-    // todo
+    int score = players[activePlayer].getScore();
+
+    if (score > highScore) {
+        highScore = score;
+    }
 }

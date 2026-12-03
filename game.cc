@@ -1,4 +1,4 @@
-// declare Gane, which manages both players and game flow
+// Game manages both players and game flow
 
 export module game;
 import <vector>;
@@ -12,8 +12,8 @@ import view;
 using namespace std;
 
 export class Game {
-    Player players[2];
-    vector<Observer*> observers;  // not owned by Game. Displays must be alive when Game uses
+    Player players[2];  // 2 player game
+    vector<Observer*> observers;  // the observers are not owned by Game. Displays must be alive when Game uses
 
     int activePlayer = 0;
     int highScore = 0;
@@ -31,14 +31,14 @@ export class Game {
     void switchTurn();
 
     void move(Direction dir, int multiplier, istream& in);
-    void rotate(Rotation dir, int multiplier, std::istream& in);
-    void drop(int multiplier, std::istream& in);
+    void rotate(Rotation dir, int multiplier, istream& in);
+    void drop(int multiplier, istream& in);
 
     void levelUp(int multiplier);
     void levelDown(int multiplier);
 
     void setRandom();
-    void setNoRandom(const std::string& filename);
+    void setNoRandom(const string& filename);
 
     void replaceCurrentBlock(char type);
     void attach(Observer& observer);
@@ -46,7 +46,7 @@ export class Game {
 
     void notifyObservers();
 
-    GameView draw() const;
+    GameView getView() const;
 
     bool isGameOver() const;
 };

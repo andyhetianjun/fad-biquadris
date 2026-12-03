@@ -3,16 +3,14 @@
 import <iostream>;
 import <string>;
 import <cstdlib>;
-import player;
+import game;
 import board;
 import view;
 
 using namespace std;
 
-
-// test; replaced printBlock and printBoard
-void printPlayer(const Player& player) {
-    PlayerView result = player.draw();
+// testing: prints the game board for a player
+void printPlayer(const PlayerView& result) {
 
     // draw board
     cout << "Level: " << result.level << endl;
@@ -51,7 +49,21 @@ void printPlayer(const Player& player) {
     }
 }
 
-// test everything up to now: added player
+// new test function: print the game at the current state
+void printGame(const Game& game) {
+    GameView result = game.getView();
+
+    cout << "High score: " << result.highScore << endl;
+    cout << "Active player: " << result.activePlayer + 1 << endl;
+
+    cout << "Player 1:" << endl;
+    printPlayer(result.players[0]);
+
+    cout << "Player 2:" << endl;
+    printPlayer(result.players[1]);
+}
+
+// test everything up to now: added game
 int main() {
     srand(123);
 
@@ -59,78 +71,69 @@ int main() {
 
     cout << "Choose starting level (0-4): ";
 
-    if (!(cin >> startLevel) || startLevel < 0 || startLevel > 4) { 
+    if (!(cin >> startLevel) || startLevel < 0 || startLevel > 4) {
         cout << "Invalid level" << endl;
         return 1;
     }
 
-    Player player{startLevel, "sequence1.txt"};
+    // Game now manages the gameplay
+    Game game{startLevel, "sequence1.txt", "sequence2.txt"};
 
     string cmd;
-    bool gameOver = false;
 
-    while (!gameOver) {
-        printPlayer(player);  // prints everything
+    while (!game.isGameOver()) {
+        // print the whole thing through Game
+        printGame(game);
 
         if (!(cin >> cmd)) {
             break;
         }
 
-        MoveResult movement;
-        bool shouldDrop = false;
-
-        // commands
         if (cmd == "left") {
-            movement = player.move(Direction::Left, 1);
+            game.move(Direction::Left, 1, cin);
 
         } else if (cmd == "right") {
-            movement = player.move(Direction::Right, 1);
+            game.move(Direction::Right, 1, cin);
 
         } else if (cmd == "down") {
-            movement = player.move(Direction::Down, 1);
+            game.move(Direction::Down, 1, cin);
 
         } else if (cmd == "clockwise") {
-            movement = player.rotate(Rotation::Clockwise, 1);
+            game.rotate(Rotation::Clockwise, 1, cin);
 
         } else if (cmd == "counterclockwise") {
-            movement = player.rotate(
-                Rotation::CounterClockwise, 1);
+            game.rotate(Rotation::CounterClockwise, 1, cin);
 
         } else if (cmd == "drop") {
-            shouldDrop = true;
+            game.drop(1, cin);
+
+        } else if (cmd == "2drop") {
+            game.drop(2, cin);
+
+        } else if (cmd == "3right") {
+            game.move(Direction::Right, 3, cin);
 
         } else if (cmd == "levelup") {
-            player.levelUp();
+            game.levelUp(1);
 
         } else if (cmd == "leveldown") {
-            player.levelDown();
+            game.levelDown(1);
 
         } else if (cmd == "random") {
-            player.setRandom();
+            game.setRandom();
 
         } else if (cmd == "norandom") {
             string filename;
 
-            if (!(cin >> filename)) {
-                break;
-            }
+            if (!(cin >> filename)) break;
 
-            player.setNoRandom(filename);
+            game.setNoRandom(filename);
 
         } else if (cmd == "I" || cmd == "J" || cmd == "L" || cmd == "O" || cmd == "S" || cmd == "Z" || cmd == "T") {
-            if (!player.replaceCurrentBlock(cmd[0])) {
-                gameOver = true;
-            }
-
-        // test the special effects
-        } else if (cmd == "blind") {
-            player.applyBlind();
-
-        } else if (cmd == "heavy") {
-            player.applyHeavy();
+            game.replaceCurrentBlock(cmd[0]);
 
         } else if (cmd == "restart") {
-            player.restart();
+            game.restart();
 
         } else if (cmd == "quit") {
             break;
@@ -138,28 +141,11 @@ int main() {
         } else {
             cout << "Invalid command" << endl;
         }
-
-        // Heavy can request an automatic drop.
-        if (!gameOver && (shouldDrop || movement.needsDrop)) {
-            TurnResult result = player.drop();
-
-            cout << "Rows cleared: " << result.ordinary.rowsCleared << endl;
-
-            cout << "Blocks cleared: " << result.ordinary.clearedBlockLevels.size() << endl;
-
-            if (result.penalty.placed) {
-                cout << "StarBlock penalty!" << endl;
-            }
-
-            gameOver = result.gameOver;
-        }
     }
 
-    printPlayer(player);  // prints everything
+    printGame(game);
 
-    if (gameOver) {
+    if (game.isGameOver()) {
         cout << "Game over" << endl;
     }
-
-    cout << "Final score: " << player.getScore() << endl;
 }

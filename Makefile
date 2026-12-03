@@ -19,6 +19,7 @@ SOURCES = block.cc block-impl.cc \
 		heavy.cc heavy-impl.cc \
 		player.cc player-impl.cc \
 		observer.cc \
+		game.cc game-impl.cc \
 		textdisplay.cc textdisplay-impl.cc \
 		main.cc
 OBJECTS = $(SOURCES:.cc=.o)
@@ -69,7 +70,9 @@ heavy.o: board.o boarddecorator.o
 heavy-impl.o: heavy.o board.o boarddecorator.o
 player.o: board.o block.o level.o view.o
 player-impl.o: player.o board.o block.o view.o level.o basicboard.o levelfactory.o blind.o heavy.o
-main.o: board.o view.o player.o
+game.o: player.o observer.o board.o view.o
+game-impl.o: game.o board.o view.o player.o observer.o
+main.o: board.o view.o game.o
 
 
 clean:

@@ -66,5 +66,6 @@ export class Player {
 
         int getScore() const;
 
+        // potentially want to change this method name to getView()
         PlayerView draw() const;
 };
