@@ -31,6 +31,6 @@ export struct GameView {
     PlayerView players[2];
     int highScore = 0;
     int activePlayer = 0;
-    bool gameOver = false
+    bool gameOver = false;
     int winner = 0;
 };

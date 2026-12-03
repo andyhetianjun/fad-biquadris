@@ -23,6 +23,7 @@ void TextDisplay::notify(const GameView& view) {
     const PlayerView& p1 = view.players[0];
     const PlayerView& p2 = view.players[1];
 
+    cout << endl;  // add one blank line just to pad
     cout << "High Score: " << view.highScore << endl;
 
     if (!view.gameOver) {
