@@ -73,7 +73,7 @@ player-impl.o: player.o board.o block.o view.o level.o basicboard.o levelfactory
 game.o: player.o observer.o board.o view.o
 game-impl.o: game.o board.o view.o player.o observer.o
 textdisplay.o: observer.o view.o
-textdisplay-impl.o: view.o
+textdisplay-impl.o: textdisplay.o view.o
 main.o: board.o game.o graphicsdisplay.o textdisplay.o
 window-impl.o: window.o
 graphicsdisplay.o: observer.o view.o window.o

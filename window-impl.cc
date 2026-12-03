@@ -50,7 +50,7 @@ Xwindow::Xwindow(int width, int height) {
   hints.width = hints.base_width = hints.min_width = hints.max_width = width;
   XSetNormalHints(d, w, &hints);
 
-  XSynchronize(d,True);
+  XSynchronize(d,False);
 
   usleep(1000);
 }
@@ -70,3 +70,7 @@ void Xwindow::drawString(int x, int y, string msg) {
   XDrawString(d, w, DefaultGC(d, s), x, y, msg.c_str(), msg.length());
 }
 
+// added method: sends all pending drawing requests to X11 at once
+void Xwindow::flush() {
+    XFlush(d);
+}
