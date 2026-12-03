@@ -82,6 +82,60 @@ string CommandParser::resolve(const string& token) const {
     return "";
 }
 
+// runs commands from in until EOF (cin or a sequence file)
 void CommandParser::parse(istream& in, Game& game) {
-    //todod
+    string token;
+
+    while (in >> token) {
+        // leading number is the multiplier
+        size_t i = 0;
+        int multiplier = 1;
+        if (i < token.size() && token[i] >= '0' && token[i] <= '9') {
+            multiplier = 0;
+            while (i < token.size() && token[i] >= '0' && token[i] <= '9') {
+                if (multiplier < 1000) {
+                    multiplier = multiplier * 10 + (token[i] - '0');
+                }
+                ++i;
+            }
+        }
+        string name = token.substr(i);
+
+        string cmd = resolve(name);
+        if (cmd == "") {
+            cout << "Invalid command: " << token << endl;
+            continue;
+        }
+
+        // only restart after game over
+        if (game.isGameOver() && cmd != "restart") {
+            cout << "Game over. Enter restart to play again." << endl;
+            continue;
+        }
+
+        if (cmd == "sequence") {
+            string filename;
+            if (!(in >> filename)) break;
+
+            ifstream file{filename};
+            if (!file) {
+                cout << "Could not open " << filename << endl;
+                continue;
+            }
+            parse(file, game);
+            continue;
+        }
+
+        string argument;
+        if (cmd == "norandom") {
+            if (!(in >> argument)) break;
+        } else if (cmd.size() == 1) {
+            argument = cmd;
+        }
+
+        commands[cmd]->execute(game, multiplier, argument, in);
+
+        // redraw once per command
+        game.notifyObservers();
+    }
 }

@@ -23,6 +23,7 @@ SOURCES = block.cc block-impl.cc \
 		textdisplay.cc textdisplay-impl.cc \
 		command.cc command-impl.cc \
 		trie.cc trie-impl.cc \
+		commandparser.cc commandparser-impl.cc \
 		window.cc window-impl.cc \
 		graphicsdisplay.cc graphicsdisplay-impl.cc \
 		main.cc
@@ -80,6 +81,8 @@ main.o: board.o game.o graphicsdisplay.o textdisplay.o
 command.o: game.o
 command-impl.o: command.o game.o board.o
 trie-impl.o: trie.o
+commandparser.o: command.o trie.o game.o
+commandparser-impl.o: commandparser.o command.o trie.o game.o
 window-impl.o: window.o
 graphicsdisplay.o: observer.o view.o window.o
 graphicsdisplay-impl.o: graphicsdisplay.o view.o window.o
