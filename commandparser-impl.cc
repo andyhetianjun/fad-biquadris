@@ -2,6 +2,7 @@ module commandparser;
 import <iostream>;
 import <string>;
 import <memory>;
+import <fstream>;
 import game;
 import command;
 import trie;
@@ -60,10 +61,27 @@ void CommandParser::registerCommands() {
     commands["T"] = make_unique<ReplaceBlock>();
 }
 
-std::string CommandParser::resolve(const std::string& token) const {
-    //todo
+// returns the full command name, or "" if unknown/ambiguous
+string CommandParser::resolve(const string& token) const {
+    // exact match first
+    if (commands.count(token) || token == "sequence") {
+        return token;
+    }
+
+    // trie only handles a-z
+    if (token.empty()) return "";
+    for (char c : token) {
+        if (c < 'a' || c > 'z') return "";
+    }
+
+    // unique prefix
+    if (trie.getNumWords(token) == 1) {
+        return trie.find(token);
+    }
+
+    return "";
 }
 
-void CommandParser::parse(std::istream& in, Game& game) {
-    //todo
+void CommandParser::parse(istream& in, Game& game) {
+    //todod
 }
