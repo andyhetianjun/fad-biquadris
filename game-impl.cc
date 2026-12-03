@@ -27,6 +27,7 @@ void Game::restart() {
 
     activePlayer = 0;
     gameOver = false;
+    winner = 0;
 }
 
 void Game::switchTurn() {
@@ -202,6 +203,8 @@ GameView Game::getView() const {  // was originally called draw in the UML but g
     // include info managed by Game and not Player
     result.highScore = highScore;
     result.activePlayer = activePlayer;
+    result.gameOver = gameOver;
+    result.winner = winner;
 
     return result;
 }
