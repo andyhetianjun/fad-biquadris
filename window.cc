@@ -4,6 +4,8 @@ export module xwindow;
 import <iostream>;
 import <string>;
 
+const int NUMCOLOURS = 10;
+
 export class Xwindow {
   Display *d;
   Window w;
