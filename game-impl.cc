@@ -13,7 +13,9 @@ using namespace std;
 Game::Game(int startLevel, const string& file1, const string& file2)
     : players{Player{startLevel, file1}, Player{startLevel, file2}} {}
 
-bool Game::isGameOver() const { return gameOver; }
+bool Game::isGameOver() const {
+    return gameOver;
+}
 
 void Game::play() {
     notifyObservers();
@@ -68,7 +70,8 @@ void Game::finishDrop(istream& in) {
 
     if (result.gameOver) {
         gameOver = true;
-        return;   // if the game isn't over, continue
+        winner = 2 - activePlayer;
+        return;  // if the game isn't over, continue
     }
 
     // clearing at least two rows triggers a special action
@@ -109,6 +112,7 @@ void Game::chooseSpecialAction(istream& in) {
                 if (type.size() == 1 && string{"IJLOSTZ"}.find(type[0]) != string::npos) {
                     if (!opponent.replaceCurrentBlock(type[0])) {
                         gameOver = true;
+                        winner = activePlayer + 1;
                     }
 
                     return;
@@ -154,6 +158,7 @@ void Game::replaceCurrentBlock(char type) {
     //  If the replaced block cannot fit into the board, then the player automatically loses
     if (!gameOver && !players[activePlayer].replaceCurrentBlock(type)) {
         gameOver = true;
+        winner = 2 - activePlayer;
     }
 }
 
@@ -207,4 +212,12 @@ void Game::updateHighScore() {
     if (score > highScore) {
         highScore = score;
     }
+}
+
+int Game::getWinner() const {
+    return winner;
+}
+
+int Game::getHighScore() const {
+    return highScore;
 }

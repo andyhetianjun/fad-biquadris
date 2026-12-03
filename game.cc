@@ -15,9 +15,10 @@ export class Game {
     Player players[2];  // 2 player game
     vector<Observer*> observers;  // the observers are not owned by Game. Displays must be alive when Game uses
 
-    int activePlayer = 0;
-    int highScore = 0;
+    int activePlayer = 0;  // tracks whose turn it currently is. 0 is player1, 1 is player2
+    int highScore = 0;  // tracks the highscore between all players (persists across restarts)
     bool gameOver = false;
+    int winner = 0;  // 0 means no winner yet, 1 means player1 is the winner, 2 means player2 is the winner
 
     void finishDrop(istream& in);
     void chooseSpecialAction(istream& in);
@@ -26,7 +27,7 @@ export class Game {
    public:
     Game(int startLevel = 0, const string& file1 = "sequence1.txt", const string& file2 = "sequence2.txt");
 
-    void play();  // init the game
+    void play();  // notify observers of the initial game state
     void restart();
     void switchTurn();
 
@@ -49,4 +50,8 @@ export class Game {
     GameView getView() const;
 
     bool isGameOver() const;
+
+    int getWinner() const;
+
+    int getHighScore() const;
 };

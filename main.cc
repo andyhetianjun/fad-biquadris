@@ -11,7 +11,6 @@ using namespace std;
 
 // testing: prints the game board for a player
 void printPlayer(const PlayerView& result) {
-
     // draw board
     cout << "Level: " << result.level << endl;
     cout << "Score: " << result.score << endl;
@@ -146,6 +145,13 @@ int main() {
     printGame(game);
 
     if (game.isGameOver()) {
-        cout << "Game over" << endl;
+        cout << "Game over." << endl;
+
+        int gameWinner = game.getWinner();
+        if (game.getWinner() != 0) {
+            cout << "The winner is Player " << gameWinner << " with a score of " << game.getHighScore() << endl;
+        } else {
+            cout << "The game ends in tie." << endl;
+        }
     }
 }
