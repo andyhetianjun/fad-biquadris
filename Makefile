@@ -23,6 +23,8 @@ SOURCES = block.cc block-impl.cc \
 		textdisplay.cc textdisplay-impl.cc \
 		command.cc command-impl.cc \
 		trie.cc trie-impl.cc \
+		window.cc window-impl.cc \
+		graphicsdisplay.cc graphicsdisplay-impl.cc \
 		main.cc
 OBJECTS = $(SOURCES:.cc=.o)
 HEADERS = cstdlib fstream iostream map memory stdexcept string utility vector
@@ -52,8 +54,6 @@ level-impl.o: level.o
 level0.o: block.o level.o
 level0-impl.o: block.o level0.o
 observer.o: view.o
-textdisplay.o: observer.o view.o
-textdisplay-impl.o: textdisplay.o view.o
 level1.o: block.o level.o
 level1-impl.o: block.o level1.o
 level2.o: block.o level.o
@@ -75,12 +75,14 @@ player-impl.o: player.o board.o block.o view.o level.o basicboard.o levelfactory
 game.o: player.o observer.o board.o view.o
 game-impl.o: game.o board.o view.o player.o observer.o
 textdisplay.o: observer.o view.o
-textdisplay-impl.o: view.o
-main.o: board.o view.o textdisplay.o
+textdisplay-impl.o: textdisplay.o view.o
+main.o: board.o game.o graphicsdisplay.o textdisplay.o
 command.o: game.o
 command-impl.o: command.o game.o board.o
 trie-impl.o: trie.o
-
+window-impl.o: window.o
+graphicsdisplay.o: observer.o view.o window.o
+graphicsdisplay-impl.o: graphicsdisplay.o view.o window.o
 
 clean:
 	rm -rf gcm.cache *.o $(TARGET)

@@ -4,6 +4,8 @@ export module xwindow;
 import <iostream>;
 import <string>;
 
+const int NUMCOLOURS = 10;
+
 export class Xwindow {
   Display *d;
   Window w;
@@ -26,5 +28,7 @@ export class Xwindow {
   // Draws a string
   void drawString(int x, int y, std::string msg);
 
+  // added method: sends all pending drawing requests to X11 at once
+  void flush();
 };
 
