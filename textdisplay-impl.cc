@@ -37,7 +37,7 @@ void TextDisplay::notify(const GameView& view) {
 
     printPair("Level: " + to_string(p1.level), "Level: " + to_string(p2.level));
 
-    printPair("Score: " + to_string(p1.level), "Score: " + to_string(p2.level));
+    printPair("Score: " + to_string(p1.score), "Score: " + to_string(p2.score));
 
     string border(BoardWidth, '-');
     printPair(border, border);
