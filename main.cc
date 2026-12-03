@@ -1,100 +1,72 @@
-// Temporary main for testing Player
+// reads command-line options, sets up the game and displays, then hands input to the parser
 
 import <iostream>;
 import <string>;
 import <cstdlib>;
-import board;
+import <memory>;
+import <stdexcept>;
 import game;
 import graphicsdisplay;
 import textdisplay;
+import commandparser;
 
 using namespace std;
 
-// test everything up to now: added textDisplay
-int main() {
-    srand(123);
+int main(int argc, char* argv[]) {
+    // defaults when no options are given
+    bool textOnly = false;
+    int seed = 123;
+    string file1 = "sequence1.txt";
+    string file2 = "sequence2.txt";
+    int startLevel = 0;
 
-    int startLevel;
+    // command-line options
+    try {
+        for (int i = 1; i < argc; ++i) {
+            string arg = argv[i];
+            bool hasNext = i + 1 < argc;
 
-    cout << "Choose starting level (0-4): ";
-
-    if (!(cin >> startLevel) || startLevel < 0 || startLevel > 4) {
-        cout << "Invalid level" << endl;
+            if (arg == "-text") {
+                textOnly = true;
+            } else if (arg == "-seed" && hasNext) {
+                seed = stoi(argv[++i]);
+            } else if (arg == "-scriptfile1" && hasNext) {
+                file1 = argv[++i];
+            } else if (arg == "-scriptfile2" && hasNext) {
+                file2 = argv[++i];
+            } else if (arg == "-startlevel" && hasNext) {
+                startLevel = stoi(argv[++i]);
+            } else {
+                cerr << "Unknown or incomplete option: " << arg << endl;
+                return 1;
+            }
+        }
+    } catch (const exception&) {  // stoi failed, e.g. "-seed abc"
+        cerr << "Invalid number in command-line options" << endl;
         return 1;
     }
 
-    // Text Display replaces previous printPlayer and printGame
-    TextDisplay td;
-    GraphicsDisplay gd;
-
-    Game game{startLevel, "sequence1.txt", "sequence2.txt"};
-
-    game.attach(td);  // attach TextDisplay as an observer
-    game.attach(gd);  // attach graphicDisplay as an observer
-    game.play();      // calls notifyObservers, which display the initial game through TextDisplay (graphicDisplay not implemented yet)
-
-    string cmd;
-
-    while (cin >> cmd) {
-        // only allow restart or quit after the game ends
-        if (game.isGameOver() && cmd != "restart" && cmd != "quit") {
-            cout << "Game over. Enter restart to play again." << endl;
-            continue;
-        }
-
-        if (cmd == "left") {
-            game.move(Direction::Left, 1, cin);
-
-        } else if (cmd == "right") {
-            game.move(Direction::Right, 1, cin);
-
-        } else if (cmd == "down") {
-            game.move(Direction::Down, 1, cin);
-
-        } else if (cmd == "clockwise") {
-            game.rotate(Rotation::Clockwise, 1, cin);
-
-        } else if (cmd == "counterclockwise") {
-            game.rotate(Rotation::CounterClockwise, 1, cin);
-
-        } else if (cmd == "drop") {
-            game.drop(1, cin);
-
-        } else if (cmd == "2drop") {
-            game.drop(2, cin);
-
-        } else if (cmd == "3right") {
-            game.move(Direction::Right, 3, cin);
-
-        } else if (cmd == "levelup") {
-            game.levelUp(1);
-
-        } else if (cmd == "leveldown") {
-            game.levelDown(1);
-
-        } else if (cmd == "random") {
-            game.setRandom();
-
-        } else if (cmd == "norandom") {
-            string filename;
-
-            if (!(cin >> filename)) break;
-
-            game.setNoRandom(filename);
-
-        } else if (cmd == "I" || cmd == "J" || cmd == "L" || cmd == "O" || cmd == "S" || cmd == "Z" || cmd == "T") {
-            game.replaceCurrentBlock(cmd[0]);
-
-        } else if (cmd == "restart") {
-            game.restart();
-
-        } else if (cmd == "quit") {
-            break;
-
-        } else {
-            cout << "Invalid command" << endl;
-        }
-
-        game.notifyObservers(); 
+    if (startLevel < 0 || startLevel > 4) {
+        cerr << "Start level must be between 0 and 4" << endl;
+        return 1;
     }
+
+    srand(seed);
+
+    Game game{startLevel, file1, file2};
+
+    TextDisplay td;
+    game.attach(td);
+
+    // only open a window if -text was not given
+    unique_ptr<GraphicsDisplay> gd;
+    if (!textOnly) {
+        gd = make_unique<GraphicsDisplay>();
+        game.attach(*gd);
+    }
+
+    game.play();  // show the starting state
+
+    CommandParser parser;
+    parser.parse(cin, game);
 }
