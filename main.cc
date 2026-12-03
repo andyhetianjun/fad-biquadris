@@ -53,20 +53,27 @@ int main(int argc, char* argv[]) {
 
     srand(seed);
 
-    Game game{startLevel, file1, file2};
+    // the Game constructor reads the sequence files, so a bad file throws here
+    unique_ptr<Game> game;
+    try {
+        game = make_unique<Game>(startLevel, file1, file2);
+    } catch (const runtime_error& e) {
+        cerr << e.what() << endl;
+        return 1;
+    }
 
     TextDisplay td;
-    game.attach(td);
+    game->attach(td);
 
     // only open a window if -text was not given
     unique_ptr<GraphicsDisplay> gd;
     if (!textOnly) {
         gd = make_unique<GraphicsDisplay>();
-        game.attach(*gd);
+        game->attach(*gd);
     }
 
-    game.play();  // show the starting state
+    game->play();  // show the starting state
 
     CommandParser parser;
-    parser.parse(cin, game);
+    parser.parse(cin, *game);
 }

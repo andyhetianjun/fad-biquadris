@@ -3,6 +3,7 @@ import <iostream>;
 import <string>;
 import <memory>;
 import <fstream>;
+import <stdexcept>;
 import game;
 import command;
 import trie;
@@ -133,7 +134,12 @@ void CommandParser::parse(istream& in, Game& game) {
             argument = cmd;
         }
 
-        commands[cmd]->execute(game, multiplier, argument, in);
+        // e.g. norandom with a missing file: print the error and keep playing
+        try {
+            commands[cmd]->execute(game, multiplier, argument, in);
+        } catch (const runtime_error& e) {
+            cout << e.what() << endl;
+        }
 
         // redraw once per command
         game.notifyObservers();
