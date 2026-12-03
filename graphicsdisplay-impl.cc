@@ -35,15 +35,16 @@ GraphicsDisplay::GraphicsDisplay() : window{WINDOW_WIDTH, WINDOW_HEIGHT} {}
 
 // erases the window and redraws
 void GraphicsDisplay::notify(const GameView &view) {
-    window.fillRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT,Xwindow::White);
+    window.fillRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, Xwindow::White);
 
     // top line: high score and whose turn
-    string status = "High Score: " +to_string(view.highScore) ;
+    string status = "High Score: " + to_string(view.highScore);
     if (!view.gameOver ) {
         status +=  "   Active Player: " + to_string(view.activePlayer + 1);
     } else if (view.winner != 0) {
         status += "   Player " + to_string(view.winner) + " wins :) Type ""restart""";
     }
+
     window.drawString(MARGIN, MARGIN, status);
 
     for (int p = 0; p < NUMPLAYERS; ++p) {
@@ -67,7 +68,7 @@ void GraphicsDisplay::notify(const GameView &view) {
         // next block, drawn the same way in a 2-row area
         window.drawString(left, BOARD_BOTTOM + 2 * LINE, "Next:");
         int nextBottom = BOARD_BOTTOM + 2 * LINE + 2 * CELL + LINE / 2;
-        for (const Position &cell: player.nextCells) {
+        for (const auto &cell: player.nextCells) {
             int px = left + cell.x * CELL;
             int py = nextBottom - (cell.y + 1)* CELL;
             window.fillRectangle(px, py, CELL - 1, CELL - 1, colourFor(player.nextType));

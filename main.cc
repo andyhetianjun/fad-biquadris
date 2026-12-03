@@ -3,8 +3,9 @@
 import <iostream>;
 import <string>;
 import <cstdlib>;
-import game;
 import board;
+import game;
+import graphicsdisplay;
 import textdisplay;
 
 using namespace std;
@@ -24,9 +25,12 @@ int main() {
 
     // Text Display replaces previous printPlayer and printGame
     TextDisplay td;
+    GraphicsDisplay gd;
+
     Game game{startLevel, "sequence1.txt", "sequence2.txt"};
 
     game.attach(td);  // attach TextDisplay as an observer
+    game.attach(gd);  // attach graphicDisplay as an observer
     game.play();      // calls notifyObservers, which display the initial game through TextDisplay (graphicDisplay not implemented yet)
 
     string cmd;

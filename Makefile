@@ -52,8 +52,6 @@ level-impl.o: level.o
 level0.o: block.o level.o
 level0-impl.o: block.o level0.o
 observer.o: view.o
-textdisplay.o: observer.o view.o
-textdisplay-impl.o: textdisplay.o view.o
 level1.o: block.o level.o
 level1-impl.o: block.o level1.o
 level2.o: block.o level.o
@@ -76,7 +74,7 @@ game.o: player.o observer.o board.o view.o
 game-impl.o: game.o board.o view.o player.o observer.o
 textdisplay.o: observer.o view.o
 textdisplay-impl.o: view.o
-main.o: board.o view.o textdisplay.o
+main.o: board.o game.o graphicsdisplay.o textdisplay.o
 window-impl.o: window.o
 graphicsdisplay.o: observer.o view.o window.o
 graphicsdisplay-impl.o: graphicsdisplay.o view.o window.o
