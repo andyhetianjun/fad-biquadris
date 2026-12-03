@@ -21,6 +21,8 @@ SOURCES = block.cc block-impl.cc \
 		observer.cc \
 		game.cc game-impl.cc \
 		textdisplay.cc textdisplay-impl.cc \
+		command.cc command-impl.cc \
+		trie.cc trie-impl.cc \
 		main.cc
 OBJECTS = $(SOURCES:.cc=.o)
 HEADERS = cstdlib fstream iostream map memory stdexcept string utility vector
@@ -75,6 +77,9 @@ game-impl.o: game.o board.o view.o player.o observer.o
 textdisplay.o: observer.o view.o
 textdisplay-impl.o: view.o
 main.o: board.o view.o textdisplay.o
+command.o: game.o
+command-impl.o: command.o game.o board.o
+trie-impl.o: trie.o
 
 
 clean:
