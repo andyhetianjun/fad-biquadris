@@ -19,11 +19,11 @@ export class GraphicsDisplay : public Observer {
     GameView previous;         // what was on the screen
     bool hasPrevious = false;  // false until first full draw
 
-    // draws both player's level/score, board and next block
+    // draws one player's level/score, board and next block
     void drawPlayer(int p, const PlayerView& now, bool full);
 
-    // draws both board cell
-    // (x, y) are board coordinates
+    // draws one board cell
+    // left is the x pixel where this player's board starts, (x, y) are board coordinates
     void drawCell(int left, int x, int y, char type);
 
     // clears  line of text and writes the new text in its place
