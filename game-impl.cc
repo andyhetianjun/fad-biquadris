@@ -1,5 +1,3 @@
-// implement turns, restart, special actions, observer notifs
-
 module game;
 import <string>;
 import <iostream>;
@@ -22,6 +20,7 @@ void Game::play() {
 }
 
 void Game::restart() {
+    // Reset both players' boards, levels, scores, and blocks.
     players[0].restart();
     players[1].restart();
 
@@ -39,7 +38,9 @@ void Game::move(Direction dir, int multiplier, istream& in) {
 
     MoveResult result = players[activePlayer].move(dir, multiplier);
 
-    // Heavy effect may cause an automatic drop
+    // Heavy special effect may cause an automatic drop.
+    // Reuse drop() so automatic and manual drops can follow the same logic for
+    //  scoring, special effects, and turn switching.
     if (result.needsDrop) {
         drop(1, in);
     }
@@ -50,7 +51,7 @@ void Game::rotate(Rotation dir, int multiplier, istream& in) {
 
     MoveResult result = players[activePlayer].rotate(dir, multiplier);
 
-    // Heavy effect may cause an automatic drop
+    // Handle automatic drops using same logic as move()
     if (result.needsDrop) {
         drop(1, in);
     }
@@ -59,6 +60,7 @@ void Game::rotate(Rotation dir, int multiplier, istream& in) {
 void Game::drop(int multiplier, istream& in) {
     if (gameOver || multiplier <= 0) return;
 
+    // Counts the special actions earned across all drops in this command.
     int pendingActions = 0;
 
     // Drop all blocks for the same player. (accounts for the 3drop scenario)
@@ -75,7 +77,7 @@ void Game::drop(int multiplier, istream& in) {
     for (int i = 0; i < pendingActions && !gameOver; ++i) {
         chooseSpecialAction(in);
 
-        if (!in) break;
+        if (!in) break;  // Stop prompting if the input stream fails or reaches EOF.
     }
 
     // End the turn only after the complete command.
@@ -85,37 +87,45 @@ void Game::drop(int multiplier, istream& in) {
 }
 
 bool Game::finishDrop() {
-    TurnResult result = players[activePlayer].drop();  // execute the drop command in Player
+    // We let Player handle block placement, row clearing, scoring, the Level 4 penalty,
+    //  and spawning the next block.
+    TurnResult result = players[activePlayer].drop();
 
-    updateHighScore();  // preserve the high score
+    updateHighScore();  // Update the high score after the drop.
 
+    // If Player reports a placement failure, then the opponent wins.
     if (result.gameOver) {
         gameOver = true;
-        winner = 2 - activePlayer;
-        return false;  // if the game isn't over, continue
+        winner = 2 - activePlayer;  // Convert the opponent's index to player number
+        return false;               // No special action if the game is over.
     }
 
     // Report whether this placement earned a special action.
+    // (Only rows cleared by the ordinary block count)
     return result.ordinary.rowsCleared >= 2;
 }
 
 void Game::chooseSpecialAction(istream& in) {
+    // Reference to the opponent without copying the object.
     Player& opponent = players[1 - activePlayer];
 
     string action;
 
+    // Keep prompting until a valid special action is chosen or input ends.
     while (true) {
         cout << "Choose a special action (blind, heavy, force): " << endl;
 
         if (!(in >> action)) return;
 
+        // Blind and Heavy are applied through the Decorator Pattern.
+        // Player wraps its existing board without losing its basicboard state.
         if (action == "blind") {
             opponent.applyBlind();
             return;
         } else if (action == "heavy") {
             opponent.applyHeavy();
             return;
-        } else if (action == "force") {
+        } else if (action == "force") {  // Unlike Blind and Heavy, Force is only a one-time replacement
             string type;
 
             while (true) {
@@ -123,8 +133,9 @@ void Game::chooseSpecialAction(istream& in) {
 
                 if (!(in >> type)) return;
 
-                // check if the input is a valid block
+                // Check if the input is a valid block
                 if (type.size() == 1 && string{"IJLOSTZ"}.find(type[0]) != string::npos) {
+                    // If the forced block cannot fit at its spawn position, the opponent loses.
                     if (!opponent.replaceCurrentBlock(type[0])) {
                         gameOver = true;
                         winner = activePlayer + 1;
@@ -135,9 +146,9 @@ void Game::chooseSpecialAction(istream& in) {
                     cout << "Invalid block" << endl;
                 }
             }
-        }  // to add more special actions, just add an else if branch
+        }  // To add more special actions, just add an else if branch
 
-        cout << "Invalid special action" << endl;  // player enter a special action again
+        cout << "Invalid special action" << endl;  // Player to enter a special action again
     }
 }
 
@@ -188,27 +199,28 @@ void Game::attach(Observer& observer) {
 }
 
 void Game::detach(Observer& observer) {
-    for (auto it = observers.begin(); it != observers.end(); ++it) {  // Iterator for vector (vector of observers)
+    // Find the observer by comparing its address.
+    for (auto it = observers.begin(); it != observers.end(); ++it) {  // Iterator for vector of observers
         if (*it == &observer) {
+            // Remove the reference without affecting the observer's lifetime.
             observers.erase(it);
             return;
         }
     }
 }
 
-// turns the ghost to the opposite of what it was for the player whose turn it is 
+// turns the ghost to the opposite of what it was for the player whose turn it is
 // on if it was off, off if it was on
 void Game::toggleGhost() {
-    ghostOn[activePlayer]= !ghostOn[activePlayer];
-} // end toggleGhost
-
+    ghostOn[activePlayer] = !ghostOn[activePlayer];
+}  // end toggleGhost
 
 void Game::notifyObservers() {
-    // collect the current game information needed by the displays
+    // Collect the current game state so all observers recieve the same snapshot
     GameView snapshot = getView();
 
-    // Notify each observer using the same game view
-    // Each observer decides how to display the information.
+    // Game interacts with displays through the abstract Observer interface.
+    // This allows new display types to be added without modifying Game. (low coupling, resilience to change)
     for (Observer* observer : observers) {
         observer->notify(snapshot);
     }
@@ -227,20 +239,20 @@ GameView Game::getView() const {  // was originally called draw in the UML but g
     result.gameOver = gameOver;
     result.winner = winner;
 
-    // with the ghost off, the boards look exactly like the core game
-    // board always marks ghost cells. so game is where we see if it is displayed or not
-    // if ghost is off then we have to turn ghost cells back into ' '
+    // With the ghost feature off, the boards look exactly like the core game.
+    // Board always marks ghost cells. so Game is where we see if it is displayed or not
+    // If ghost is off then we have to turn ghost cells back into ' '.
     for (int p = 0; p < NUMPLAYERS; ++p) {
         if (!ghostOn[p]) {
             for (int y = 0; y < BOARDROWS; ++y) {
                 for (int x = 0; x < BOARDCOLS; ++x) {
                     if (result.players[p].board.cells[y][x] == GHOSTCELL) {
                         result.players[p].board.cells[y][x] = ' ';
-                    } // end inner if
-                } //end x for looop
-            }//end y for loop
-        } //end outer if
-    } // end p for looop
+                    }  // end inner if
+                }  // end x for looop
+            }  // end y for loop
+        }  // end outer if
+    }  // end p for looop
 
     return result;
 }
@@ -248,6 +260,7 @@ GameView Game::getView() const {  // was originally called draw in the UML but g
 void Game::updateHighScore() {
     int score = players[activePlayer].getScore();
 
+    // highScore is shared between both players and can only increase.
     if (score > highScore) {
         highScore = score;
     }
