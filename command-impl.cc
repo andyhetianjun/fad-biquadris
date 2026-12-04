@@ -46,8 +46,9 @@ void NoRandom::execute(Game& game, int multiplier, const string argument, istrea
     game.setNoRandom(argument);
 }
 
-// access first char of the argument string
+// access first char of the argument string; 0I does nothing
 void ReplaceBlock::execute(Game& game, int multiplier, const string argument, istream& in) {
+    if (multiplier <= 0) return;
     game.replaceCurrentBlock(argument[0]);
 }
 

@@ -94,9 +94,8 @@ void CommandParser::parse(istream& in, Game& game) {
         if (i < token.size() && token[i] >= '0' && token[i] <= '9') {
             multiplier = 0;
             while (i < token.size() && token[i] >= '0' && token[i] <= '9') {
-                if (multiplier < 1000) {
-                    multiplier = multiplier * 10 + (token[i] - '0');
-                }
+                multiplier = multiplier * 10 + (token[i] - '0');
+                if (multiplier > 1000) multiplier = 1000;  // cap huge numbers
                 ++i;
             }
         }
@@ -118,12 +117,15 @@ void CommandParser::parse(istream& in, Game& game) {
             string filename;
             if (!(in >> filename)) break;
 
-            ifstream file{filename};
-            if (!file) {
-                cout << "Could not open " << filename << endl;
-                continue;
+            // run the file multiplier times (0sequence does nothing)
+            for (int r = 0; r < multiplier; ++r) {
+                ifstream file{filename};
+                if (!file) {
+                    cout << "Could not open " << filename << endl;
+                    break;
+                }
+                parse(file, game);
             }
-            parse(file, game);
             continue;
         }
 
