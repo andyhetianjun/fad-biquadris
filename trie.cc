@@ -2,23 +2,17 @@
 
 export module trie;
 import <string>;
+import <vector>;
+import <memory>;
 
 export struct TrieNode {
   int size;           // size of the trie rooted at this node
   int words;          // number of words that go through this node of the trie
   bool isWord;        // is this particular prefix a word itself?
-  TrieNode **letters; // array of TrieNode pointers
 
-  // Initializes an "empty" node. size = 1 (only root node), words = 0, isWord = false.
-  // Creates array of NUM_CHARS TrieNode pointers, each set to nullptr.
+  std::vector<std::unique_ptr<TrieNode>> letters;  // one child per letter, freed automatically
+
   TrieNode();
-  ~TrieNode();
-
-  TrieNode(const TrieNode &other);
-  TrieNode(TrieNode &&other);
-
-  TrieNode &operator=(const TrieNode &other);
-  TrieNode &operator=(TrieNode &&other);
 
   // Inserts word in this node if it does not already exist.
   void insert(const std::string &word);

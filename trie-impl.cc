@@ -2,60 +2,13 @@
 
 module trie;
 import <string>;
-import <utility>;
+import <vector>;
+import <memory>;
 
 using namespace std;
 const int NUM_CHARS = 26;
 
-TrieNode::TrieNode() : size{1}, words{0}, isWord{false}, letters{new TrieNode*[NUM_CHARS]{}} {}
-
-TrieNode::~TrieNode() {
-    for (int i = 0; i < NUM_CHARS; i++) {
-        delete letters[i];
-    }
-    delete[] letters;
-}
-
-TrieNode::TrieNode(const TrieNode& other) : size{other.size}, words{other.words}, isWord{other.isWord}, letters{new TrieNode*[NUM_CHARS]{}} {
-    for (int i = 0; i < NUM_CHARS; i++) {
-        if (other.letters[i]) {
-            letters[i] = new TrieNode{*other.letters[i]};
-        }
-    }
-}
-
-TrieNode::TrieNode(TrieNode&& other) : size{other.size}, words{other.words}, isWord{other.isWord}, letters{other.letters} {
-    other.size = 1;
-    other.words = 0;
-    other.isWord = false;
-    other.letters = new TrieNode*[NUM_CHARS]{};
-}
-
-TrieNode& TrieNode::operator=(const TrieNode& other) {
-    if (this == &other) return *this;
-
-    size = other.size;
-    words = other.words;
-    isWord = other.isWord;
-
-    for (int i = 0; i < NUM_CHARS; i++) {
-        delete letters[i];
-    }
-
-    for (int i = 0; i < NUM_CHARS; i++) {
-        letters[i] = other.letters[i] ? new TrieNode{*other.letters[i]} : nullptr;
-    }
-
-    return *this;
-}
-
-TrieNode& TrieNode::operator=(TrieNode&& other) {
-    swap(size, other.size);
-    swap(words, other.words);
-    swap(isWord, other.isWord);
-    swap(letters, other.letters);
-    return *this;
-}
+TrieNode::TrieNode() : size{1}, words{0}, isWord{false}, letters(NUM_CHARS) {}
 
 void TrieNode::insert(const string& word) {
     if (word == "") {
@@ -71,7 +24,7 @@ void TrieNode::insert(const string& word) {
     string newWord = word.substr(1);
 
     if (!letters[ind]) {
-        letters[ind] = new TrieNode{};
+        letters[ind] = make_unique<TrieNode>();
     }
 
     int oldWords = letters[ind]->words;
@@ -109,7 +62,7 @@ int TrieNode::updateSizeHelper(const TrieNode* node) const {
     int sum = 1;
 
     for (int i = 0; i < NUM_CHARS; i++) {
-        sum += updateSizeHelper(node->letters[i]);
+        sum += updateSizeHelper(node->letters[i].get());
     }
     return sum;
 }
@@ -150,7 +103,7 @@ string TrieNode::find(const string& word) const {
         if (!current->letters[ind]) {
             return "";
         }
-        current = current->letters[ind];
+        current = current->letters[ind].get();
     }
 
     return current->findHelper(word);
