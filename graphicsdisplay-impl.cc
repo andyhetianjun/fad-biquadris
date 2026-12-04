@@ -11,9 +11,9 @@ const int CELL = 20;                      // one board square is CELL x CELL pix
 const int MARGIN = 20;                    // space around the edges
 const int LINE = 15;                      // height of one line of text
 const int BOARD_TOP = MARGIN + 4 * LINE;  // below 4 lines of text
-const int BOARD_BOTTOM = BOARD_TOP + BoardHeight * CELL;
-const int PLAYER_WIDTH = BoardWidth * CELL + 2 * MARGIN;  // one player's half
-const int WINDOW_WIDTH = 2 * PLAYER_WIDTH;
+const int BOARD_BOTTOM = BOARD_TOP + BOARDROWS * CELL;
+const int PLAYER_WIDTH = BOARDCOLS * CELL + 2 * MARGIN;  // one player's half
+const int WINDOW_WIDTH = NUMPLAYERS * PLAYER_WIDTH;
 const int WINDOW_HEIGHT = BOARD_BOTTOM + 2 * LINE + 2 * CELL + MARGIN;
 
 // each block type gets its own colour; * is brown (spec)
@@ -57,7 +57,7 @@ void GraphicsDisplay::drawLabel(int x, int baseline, const string& text) {
     if (baseline == MARGIN) {
         width = WINDOW_WIDTH - x;
     } else {
-        width = BoardWidth * CELL;
+        width = BOARDCOLS * CELL;
     }
 
     window.fillRectangle(x, baseline - LINE + 3,
@@ -82,8 +82,8 @@ void GraphicsDisplay::drawPlayer(int p, const PlayerView& now, bool full) {
     }
 
     // Compare each board cell with its previous state.
-    for (int y = 0; y < BoardHeight; ++y) {
-        for (int x = 0; x < BoardWidth; ++x) {
+    for (int y = 0; y < BOARDROWS; ++y) {
+        for (int x = 0; x < BOARDCOLS; ++x) {
             char type = now.board.cells[y][x];
 
             if (full ? type != ' ' : type != old.board.cells[y][x]) {
@@ -94,7 +94,7 @@ void GraphicsDisplay::drawPlayer(int p, const PlayerView& now, bool full) {
 
     // Static elements only need to be drawn initially.
     if (full) {
-        window.fillRectangle(left, BOARD_BOTTOM, BoardWidth * CELL, 2, Xwindow::Black);
+        window.fillRectangle(left, BOARD_BOTTOM, BOARDCOLS * CELL, 2, Xwindow::Black);
 
         window.drawString(left, BOARD_BOTTOM + 2 * LINE, "Next:");
     }

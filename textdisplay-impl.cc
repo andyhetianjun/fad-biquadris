@@ -7,7 +7,7 @@ using namespace std;
 
 // prints two strings side by side with consistent spacing.
 static void printPair(const string& first, const string& second) {
-    const int columnWidth = BoardWidth + 6;  // margin of at least 6
+    const int columnWidth = BOARDCOLS + 6;  // margin of at least 6
 
     cout << first;
 
@@ -39,15 +39,15 @@ void TextDisplay::notify(const GameView& view) {
 
     printPair("Score: " + to_string(p1.score), "Score: " + to_string(p2.score));
 
-    string border(BoardWidth, '-');
+    string border(BOARDCOLS, '-');
     printPair(border, border);
 
     // draw both boards from the top to bottom row
-    for (int y = BoardHeight - 1; y >= 0; --y){
+    for (int y = BOARDROWS - 1; y >= 0; --y){
         string row1;
         string row2;
 
-        for (int x = 0; x < BoardWidth; ++x) {
+        for (int x = 0; x < BOARDCOLS; ++x) {
             row1 += p1.board.cells[y][x];
             row2 += p2.board.cells[y][x];
         }

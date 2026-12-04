@@ -12,8 +12,8 @@ bool BasicBoard::canPlace(const std::vector<Position>& cells, Position anchor) c
         int x = anchor.x + cell.x;
         int y = anchor.y + cell.y;
 
-        if (x < 0 || x >= BoardWidth ||
-            y < 0 || y >= BoardHeight) {
+        if (x < 0 || x >= BOARDCOLS ||
+            y < 0 || y >= BOARDROWS) {
             return false;
         }
 
@@ -142,11 +142,11 @@ DropResult BasicBoard::clearRows() {
 
     int y = 0;
 
-    while (y < BoardHeight) {
+    while (y < BOARDROWS) {
         bool full = true;
 
         // Check whether the row is full.
-        for (int x = 0; x < BoardWidth; ++x) {
+        for (int x = 0; x < BOARDCOLS; ++x) {
             if (grid[y][x] == 0) {
                 full = false;
                 break;
@@ -159,7 +159,7 @@ DropResult BasicBoard::clearRows() {
         }
 
         // Update the remaining cell count of each block.
-        for (int x = 0; x < BoardWidth; ++x) {
+        for (int x = 0; x < BOARDCOLS; ++x) {
             int id = grid[y][x];
 
             LandedBlock& landed = landedBlocks.at(id);
@@ -176,15 +176,15 @@ DropResult BasicBoard::clearRows() {
         }
 
         // Shift every row above the cleared row down.
-        for (int row = y; row < BoardHeight - 1; ++row) {
-            for (int x = 0; x < BoardWidth; ++x) {
+        for (int row = y; row < BOARDROWS - 1; ++row) {
+            for (int x = 0; x < BOARDCOLS; ++x) {
                 grid[row][x] = grid[row + 1][x];
             }
         }
 
         // Empty the top row.
-        for (int x = 0; x < BoardWidth; ++x) {
-            grid[BoardHeight - 1][x] = 0;
+        for (int x = 0; x < BOARDCOLS; ++x) {
+            grid[BOARDROWS - 1][x] = 0;
         }
 
         ++result.rowsCleared;
@@ -194,7 +194,7 @@ DropResult BasicBoard::clearRows() {
 }
 
 bool BasicBoard::spawnBlock(std::unique_ptr<Block> block) {
-    Position spawn{0, SpawnY};
+    Position spawn{0, SPAWNY};
 
     if (!block || !canPlace(block->getCells(), spawn)) {
         return false;
@@ -211,7 +211,7 @@ bool BasicBoard::replaceCurrentBlock(std::unique_ptr<Block> block) {
 }
 
 DropResult BasicBoard::dropStar(std::unique_ptr<Block> block) {
-    Position position{BoardWidth / 2, SpawnY};
+    Position position{BOARDCOLS / 2, SPAWNY};
 
     if (!block || !canPlace(block->getCells(), position)) {
         return {};  // If this happens, lose. 
@@ -269,8 +269,8 @@ BoardView BasicBoard::draw() const {
     BoardView result;
 
     // draw landed blocks
-    for (int y = 0; y < BoardHeight; ++y) {
-        for (int x = 0; x < BoardWidth; ++x) {
+    for (int y = 0; y < BOARDROWS; ++y) {
+        for (int x = 0; x < BOARDCOLS; ++x) {
             int id = grid[y][x];
 
             if (id != 0) {
