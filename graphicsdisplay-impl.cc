@@ -16,6 +16,9 @@ const int PLAYER_WIDTH = BOARDCOLS * CELL + 2 * MARGIN;  // one player's half
 const int WINDOW_WIDTH = NUMPLAYERS * PLAYER_WIDTH;
 const int WINDOW_HEIGHT = BOARD_BOTTOM + 2 * LINE + 2 * CELL + MARGIN;
 
+// ghost cell is a small square in the middle
+const int GHOST_INSET = CELL /3;  
+
 // each block type gets its own colour; * is brown (spec)
 int colourFor(char type) {
     switch (type) {
@@ -48,6 +51,11 @@ void GraphicsDisplay::drawCell(int left, int x, int y, char type) {
     int py = BOARD_BOTTOM - (y + 1) * CELL;
 
     window.fillRectangle(px, py, CELL - 1, CELL - 1, colourFor(type));
+
+    // ghost- empty cell with a small dark square, like the '.' in text
+    if (type == GHOSTCELL) {
+        window.fillRectangle(px + GHOST_INSET,py + GHOST_INSET, CELL - 1 - 2*  GHOST_INSET, CELL - 1 - 2 * GHOST_INSET,Xwindow::Black);
+    }
 }
 
 // Erase the old label and draw the updated label

@@ -73,3 +73,10 @@ export class Restart : public Command {
     public:
     void execute(Game& game, int multiplier, const string argument, istream& in) override;
 };
+
+
+// toggles the ghost block our extra 
+export class ToggleGhost :public Command {
+    public:
+        void execute(Game &game, int multiplier, const string argument, istream &in ) override;
+};

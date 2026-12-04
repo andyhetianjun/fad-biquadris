@@ -7,11 +7,13 @@ import block;
 import view;
 import board;
 
+using namespace std;
+
 // anchor is the absolute bottom-left cell coord of the Block's bounding rectangle
 // cells contains four cell coordinates relative to the anchor.
 // --> This choice promotes high cohesion and low coupling.
 //     Block only needs to manage its shape/rotation and BasicBoard manages its location.
-bool BasicBoard::canPlace(const std::vector<Position>& cells, Position anchor) const {
+bool BasicBoard::canPlace(const vector<Position>& cells, Position anchor) const {
     // Calculate each cell's absolute position
     for (const Position& cell : cells) {
         int x = anchor.x + cell.x;
@@ -28,6 +30,15 @@ bool BasicBoard::canPlace(const std::vector<Position>& cells, Position anchor) c
 
     return true;
 }
+
+// start is a copy, so moving it down never moves the real block
+Position BasicBoard::landingPosition(const vector<Position> &cells, Position start)const {
+    while (canPlace(cells, Position{start.x, start.y - 1})) {
+        --start.y;
+    }
+    return start;
+}
+
 
 MoveResult BasicBoard::move(Direction dir, int multiplier) {
     MoveResult result;
@@ -90,7 +101,7 @@ MoveResult BasicBoard::rotate(Rotation dir, int multiplier) {
 
     // Checks if the rotation is valid
     for (int i = 0; i < multiplier; ++i) {
-        std::vector<Position> candidate = currentBlock->rotatedCells(clockwise);
+        vector<Position> candidate = currentBlock->rotatedCells(clockwise);
 
         if (!canPlace(candidate, currentPosition)) {
             break;
@@ -203,7 +214,7 @@ DropResult BasicBoard::clearRows() {
     return result;
 }
 
-bool BasicBoard::spawnBlock(std::unique_ptr<Block> block) {
+bool BasicBoard::spawnBlock(unique_ptr<Block> block) {
     Position spawn{0, SPAWNY};
 
     if (!block || !canPlace(block->getCells(), spawn)) {
@@ -216,11 +227,11 @@ bool BasicBoard::spawnBlock(std::unique_ptr<Block> block) {
     return true;
 }
 
-bool BasicBoard::replaceCurrentBlock(std::unique_ptr<Block> block) {
+bool BasicBoard::replaceCurrentBlock(unique_ptr<Block> block) {
     return spawnBlock(std::move(block));
 }
 
-DropResult BasicBoard::dropStar(std::unique_ptr<Block> block) {
+DropResult BasicBoard::dropStar(unique_ptr<Block> block) {
     Position position{BOARDCOLS / 2, SPAWNY};
 
     if (!block || !canPlace(block->getCells(), position)) {
@@ -289,8 +300,16 @@ BoardView BasicBoard::draw() const {
         }
     }
 
-    if (currentBlock) {
-        for (const Position& cell : currentBlock->getCells()) {
+    if (currentBlock) { 
+
+        //ghost of where the current block would land if dropped
+        Position ghost =landingPosition(currentBlock->getCells(), currentPosition);
+
+        for (const Position &cell : currentBlock->getCells()) {
+            result.cells[ghost.y + cell.y][ghost.x + cell.x] = GHOSTCELL;
+        }
+        // real block is drawn after ghost so it wins in case of overlap
+        for (const Position &cell : currentBlock->getCells()) {
             int x = currentPosition.x + cell.x;
             int y = currentPosition.y + cell.y;
 

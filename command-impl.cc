@@ -56,3 +56,8 @@ void ReplaceBlock::execute(Game& game, int multiplier, const string argument, is
 void Restart::execute(Game& game, int multiplier, const string argument, istream& in) {
     game.restart();
 }
+
+// ignore multiplier: turns the ghost on or off
+void ToggleGhost::execute(Game &game, int multiplier, const string argument, istream &in) {
+    game.toggleGhost();
+}
