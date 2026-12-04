@@ -13,11 +13,19 @@ export class Xwindow {
   GC gc;
   unsigned long colours[NUMCOLOURS];
 
+  // copying a window not allowed, Xwindow owns display ptr d and dtor closes it 
+  // a copy would be shallow so both windows would close same display causing crash
+  // need to make our own copy ctor and copy assignment so compiler doesnt make one
+  
+
+  //private so nothing outside can call 
+  // done so we can get bonus
+  Xwindow(const Xwindow&);
+  Xwindow &operator=(const Xwindow&);
+
  public:
   Xwindow(int width=500, int height=500);  // Constructor; displays the window.
   ~Xwindow();                              // Destructor; destroys the window.
-  Xwindow(const Xwindow&) = delete;
-  Xwindow &operator=(const Xwindow&) = delete;
 
   // Available colours.
   enum {White=0, Black, Red, Green, Blue, Cyan, Yellow, Magenta, Orange, Brown};

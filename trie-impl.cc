@@ -41,7 +41,7 @@ void TrieNode::insert(const string& word) {
 }
 
 
-// remove() removes a word from the Trie by marking it as no longer a word (nodes are not deleted).
+// remove() removes a word from the Trie by marking it as no longer a word (nodes are kept).
 void TrieNode::remove(const string& word) {
     if (word == "") {
         if (isWord) {
