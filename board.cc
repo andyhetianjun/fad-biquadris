@@ -7,11 +7,8 @@ import block;
 import view;
 
 // We used enums because they are safer and improve readability.
-export enum class Direction { Left,
-                              Right,
-                              Down };
-export enum class Rotation { Clockwise,
-                             CounterClockwise };
+export enum class Direction { Left, Right, Down };
+export enum class Rotation { Clockwise, CounterClockwise };
 
 // Allows a movement or rotation method to return two pieces of into at once.
 // This promotes low coupling: Board does not need to know about Game.
