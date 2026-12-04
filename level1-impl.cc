@@ -16,4 +16,4 @@ unique_ptr<Block> Level1::createBlock() {
 
     // picks random letter from choices 
     return makeBlock(choices[rand() % choices.length()], getNumber());
-} // end createBlock
+}
