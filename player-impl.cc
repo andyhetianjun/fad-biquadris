@@ -65,7 +65,7 @@ Player::Player(int startLevel, const string &sequenceFile) : sequenceFile{sequen
 
 // new empty board, with starting level, score of 0, and has first and next blocks ready
 void Player::restart() {
-    // assigning a new unique_ptr deletes old board and level automatically 
+    // assigning a new unique_ptr to free old board and level automatically 
     board = make_unique <BasicBoard>();
     level = makeLevel(startLevel, sequenceFile);
     score = 0;
