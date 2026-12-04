@@ -196,6 +196,13 @@ void Game::detach(Observer& observer) {
     }
 }
 
+// turns the ghost to the opposite of what it was. 
+// on if it was off, off if it was on
+void Game::toggleGhost() {
+    ghostOn = !ghostOn;
+} // end toggleGhost
+
+
 void Game::notifyObservers() {
     // collect the current game information needed by the displays
     GameView snapshot = getView();
@@ -219,6 +226,21 @@ GameView Game::getView() const {  // was originally called draw in the UML but g
     result.activePlayer = activePlayer;
     result.gameOver = gameOver;
     result.winner = winner;
+
+    // with the ghost off, the boards look exactly like the core game
+    // board always marks ghost cells. so game is where we see if it is displayed or not
+    // if ghost is off then we have to turn ghost cells back into ' '
+    if (!ghostOn) {
+        for (int p = 0; p < NUMPLAYERS; ++p) {
+            for (int y = 0; y < BOARDROWS; ++y) {
+                for (int x = 0; x < BOARDCOLS; ++x) {
+                    if (result.players[p].board.cells[y][x] == GHOSTCELL) {
+                        result.players[p].board.cells[y][x] = ' ';
+                    }
+                } //end x for looop
+            }//end y for loop
+        } //end p for looop
+    }
 
     return result;
 }
