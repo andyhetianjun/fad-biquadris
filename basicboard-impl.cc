@@ -300,8 +300,16 @@ BoardView BasicBoard::draw() const {
         }
     }
 
-    if (currentBlock) {
-        for (const Position& cell : currentBlock->getCells()) {
+    if (currentBlock) { 
+
+        //ghost of where the current block would land if dropped
+        Position ghost =landingPosition(currentBlock->getCells(), currentPosition);
+
+        for (const Position &cell : currentBlock->getCells()) {
+            result.cells[ghost.y + cell.y][ghost.x + cell.x] = GHOSTCELL;
+        }
+        // real block is drawn after ghost so it wins in case of overlap
+        for (const Position &cell : currentBlock->getCells()) {
             int x = currentPosition.x + cell.x;
             int y = currentPosition.y + cell.y;
 
