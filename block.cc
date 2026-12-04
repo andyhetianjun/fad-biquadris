@@ -13,7 +13,8 @@ export struct Position {
 };
 
 export class Block {
-    vector<Position> cells;
+    vector<Position> cells;  // use vector because not every block is the same number of cells. 
+                             // vector allows easy add/removal/storage of cells
     char type;
     int generatedLevel;
     bool heavy;
@@ -24,14 +25,17 @@ export class Block {
     void rotateCW();
     void rotateCCW();
 
-    vector<Position> rotatedCells(bool clockwise) const;
+    // rotatedCells allows BasicBoard to check potential collisions.
+    vector<Position> rotatedCells(bool clockwise) const;  // const so to not modify the original block  
 
     char getType() const;
     int getGeneratedLevel() const;
     bool isHeavy() const;
-    const std::vector<Position>& getCells() const;
+
+    const std::vector<Position>& getCells() const;  // returns the block's cell coordinates.
 };
 
+// All subblocks inherit from Block
 export class IBlock : public Block {
    public:
     explicit IBlock(int level);
@@ -72,4 +76,7 @@ export class StarBlock : public Block {
     explicit StarBlock(int level);
 };
 
+// make a block. The client only needs to give a type and level.
+// Reduces coupling by hiding concrete block construction from clients.
+// If we were to add a new block, we can just update this factory without changing existing callers.
 export unique_ptr<Block> makeBlock(char type, int level);

@@ -1,3 +1,6 @@
+// view contains snapshots of the game state used by displays.
+// Separates display logic from game logic to reduce coupling.
+
 export module view;
 import <vector>;
 import block;
@@ -22,8 +25,9 @@ export const char GHOSTCELL = '.';
 export const char BLINDCELL='?';
 
 
-// the Grid uses [y][x], with y increasing upwards and (0,0) is the bottom-left corner
+// the Grid uses [y][x], with y increasing upwards and (0,0) is the bottom-left corner.
 // Empty cells are spaces ' '
+// Initialized with all empty spaces.
 export struct BoardView {
     char cells[BOARDROWS][BOARDCOLS];
     BoardView() {
@@ -35,16 +39,22 @@ export struct BoardView {
     }
 };
 
+// PlayerView includes the player's board, as well as their stats
 export struct PlayerView {
-    BoardView board;
+    BoardView board;  // PlayerView OWNS-A BoardView
     int level = 0;
     int score = 0;
     char nextType = ' ';
+
+    // For displaying the player's next block.
+    // The displays can draw the next block without needing to access the actual
+    //   Block or Player objects. This helps reduce coupling. 
     std::vector<Position> nextCells;
 };
 
+// GameView includes a view of the entire game.
 export struct GameView {
-    PlayerView players[NUMPLAYERS];
+    PlayerView players[NUMPLAYERS];  // GameView OWNS-A two PlayerViews
     int highScore = 0;
     int activePlayer = 0;
     bool gameOver = false;
