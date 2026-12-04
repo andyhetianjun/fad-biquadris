@@ -6,11 +6,11 @@ import <memory>;
 
 using namespace std;
 
+// Coordinates will be normalized to the lower-left corner of the grid.
 export struct Position {
     int x;
     int y;
 };
-// Coordinates will be normalized to the lower-left corner of the grid.
 
 export class Block {
     vector<Position> cells;

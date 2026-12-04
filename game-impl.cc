@@ -41,7 +41,7 @@ void Game::move(Direction dir, int multiplier, istream& in) {
 
     // Heavy effect may cause an automatic drop
     if (result.needsDrop) {
-        finishDrop(in);
+        drop(1, in);
     }
 }
 
@@ -52,19 +52,39 @@ void Game::rotate(Rotation dir, int multiplier, istream& in) {
 
     // Heavy effect may cause an automatic drop
     if (result.needsDrop) {
-        finishDrop(in);
+        drop(1, in);
     }
 }
 
 void Game::drop(int multiplier, istream& in) {
+    if (gameOver || multiplier <= 0) return;
+
+    int pendingActions = 0;
+
+    // Drop all blocks for the same player. (accounts for the 3drop scenario)
     for (int i = 0; i < multiplier && !gameOver; ++i) {
-        finishDrop(in);
+        if (finishDrop()) {
+            ++pendingActions;
+        }
+    }
+
+    // Stop if the player lost during any of the drops.
+    if (gameOver) return;
+
+    // Resolve special actions after all drops are completed.
+    for (int i = 0; i < pendingActions && !gameOver; ++i) {
+        chooseSpecialAction(in);
 
         if (!in) break;
     }
+
+    // End the turn only after the complete command.
+    if (!gameOver) {
+        switchTurn();
+    }
 }
 
-void Game::finishDrop(istream& in) {
+bool Game::finishDrop() {
     TurnResult result = players[activePlayer].drop();  // execute the drop command in Player
 
     updateHighScore();  // preserve the high score
@@ -72,17 +92,11 @@ void Game::finishDrop(istream& in) {
     if (result.gameOver) {
         gameOver = true;
         winner = 2 - activePlayer;
-        return;  // if the game isn't over, continue
+        return false;  // if the game isn't over, continue
     }
 
-    // clearing at least two rows triggers a special action
-    if (result.ordinary.rowsCleared >= 2) {
-        chooseSpecialAction(in);
-    }
-
-    if (!gameOver) {
-        switchTurn();
-    }
+    // Report whether this placement earned a special action.
+    return result.ordinary.rowsCleared >= 2;
 }
 
 void Game::chooseSpecialAction(istream& in) {
