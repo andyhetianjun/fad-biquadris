@@ -6,26 +6,36 @@ import <cstdlib>;
 import level;
 import block;
 
-int Level3::getNumber() const { return 3; }
+using namespace std;
 
-std::unique_ptr<Block> Level3::createBlock() {
+int Level3::getNumber() const { 
+    return 3; 
+} //ends getNumber
+
+unique_ptr<Block> Level3::createBlock() {
     char type;
+
     if (randomMode) {
-        const char choices[] = "IJLOTSSZZ";  // The relative probabilities for Level 3
-        type = choices[std::rand() % 9];
-    } else {
+        // relative probabilities for Level 3 with S and Z being twice as likely 
+        const string choices = "IJLOTSSZZ";  
+
+        // type is picked randomly out of choices
+        type = choices[rand() % choices.length()];
+    } //ends if statement
+    else {
         type = sequence.at(sequenceIndex);
         sequenceIndex = (sequenceIndex + 1) % sequence.size();
-    }
-    return makeBlock(type, 3);
-}
+    } // ends else statement
+    return makeBlock(type, getNumber());
+} // ends createBlock 
 
 void Level3::setRandom() {
     randomMode = true;
-}
+} // ends setRandom
 
-void Level3::setNoRandom(const std::string& filename) {
+// reads from file instead
+void Level3::setNoRandom(const string &filename) {
     sequence = readSequence(filename);
     sequenceIndex = 0;
     randomMode = false;
-}
+}//ends setNoRandom
