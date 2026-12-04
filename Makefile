@@ -77,7 +77,7 @@ game.o: player.o observer.o board.o view.o
 game-impl.o: game.o board.o view.o player.o observer.o
 textdisplay.o: observer.o view.o
 textdisplay-impl.o: textdisplay.o view.o
-main.o: game.o graphicsdisplay.o textdisplay.o commandparser.o
+main.o: game.o levelfactory.o graphicsdisplay.o textdisplay.o commandparser.o
 command.o: game.o
 command-impl.o: command.o game.o board.o
 trie-impl.o: trie.o

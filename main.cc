@@ -9,13 +9,17 @@ import game;
 import graphicsdisplay;
 import textdisplay;
 import commandparser;
+import levelfactory;
 
 using namespace std;
+
+// default seed used when -seed not given
+const int DEFAULTSEED = 123;
 
 int main(int argc, char* argv[]) {
     // defaults when no options are given
     bool textOnly = false;
-    int seed = 123;
+    int seed = DEFAULTSEED;
     string file1 = "sequence1.txt";
     string file2 = "sequence2.txt";
     int startLevel = 0;
@@ -40,16 +44,17 @@ int main(int argc, char* argv[]) {
                 cerr << "Unknown or incomplete option: " << arg << endl;
                 return 1;
             }
-        }
+        }//end for 
     } catch (const exception&) {  // stoi failed, e.g. "-seed abc"
         cerr << "Invalid number in command-line options" << endl;
         return 1;
-    }
+    } // end catch
 
-    if (startLevel < 0 || startLevel > 4) {
+    // if smaller then 0 or greater than 4 
+    if (startLevel < MINLEVEL || startLevel > MAXLEVEL) {
         cerr << "Start level must be between 0 and 4" << endl;
         return 1;
-    }
+    } // end if 
 
     srand(seed);
 
@@ -57,10 +62,11 @@ int main(int argc, char* argv[]) {
     unique_ptr<Game> game;
     try {
         game = make_unique<Game>(startLevel, file1, file2);
-    } catch (const runtime_error& e) {
+    } //end try
+    catch (const runtime_error& e) {
         cerr << e.what() << endl;
         return 1;
-    }
+    } // end catch
 
     TextDisplay td;
     game->attach(td);
@@ -70,10 +76,10 @@ int main(int argc, char* argv[]) {
     if (!textOnly) {
         gd = make_unique<GraphicsDisplay>();
         game->attach(*gd);
-    }
+    }//end if 
 
     game->play();  // show the starting state
 
     CommandParser parser;
     parser.parse(cin, *game);
-}
+}// end main

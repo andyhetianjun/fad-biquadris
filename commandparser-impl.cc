@@ -9,10 +9,12 @@ import command;
 import trie;
 
 using namespace std;
+//caps large multipliers to prevent overflow
+const int MAXMULTIPLIER=1000;
 
 CommandParser::CommandParser() {
     registerCommands();
-}
+} // ends CommandParser
 
 void CommandParser::registerCommands() {
     // lowercase commands using map entry and trie entry
@@ -60,31 +62,32 @@ void CommandParser::registerCommands() {
     commands["S"] = make_unique<ReplaceBlock>();
     commands["Z"] = make_unique<ReplaceBlock>();
     commands["T"] = make_unique<ReplaceBlock>();
-}
+}// ends registerComamnds
 
 // returns the full command name, or "" if unknown/ambiguous
 string CommandParser::resolve(const string& token) const {
     // exact match first
     if (commands.count(token) || token == "sequence") {
         return token;
-    }
+    }//ends if
 
     // trie only handles a-z
     if (token.empty()) return "";
+
     for (char c : token) {
         if (c < 'a' || c > 'z') return "";
-    }
+    }//ends for
 
     // unique prefix
     if (trie.getNumWords(token) == 1) {
         return trie.find(token);
-    }
+    } // ends if
 
     return "";
-}
+}//ends resolve
 
 // runs commands from in until EOF (cin or a sequence file)
-void CommandParser::parse(istream& in, Game& game) {
+void CommandParser::parse(istream &in, Game &game) {
     string token;
 
     while (in >> token) {
@@ -95,23 +98,23 @@ void CommandParser::parse(istream& in, Game& game) {
             multiplier = 0;
             while (i < token.size() && token[i] >= '0' && token[i] <= '9') {
                 multiplier = multiplier * 10 + (token[i] - '0');
-                if (multiplier > 1000) multiplier = 1000;  // cap huge numbers
+                if (multiplier > MAXMULTIPLIER) multiplier = MAXMULTIPLIER;  // caps huge numbers
                 ++i;
-            }
-        }
+            }//ends while
+        }// ends if
         string name = token.substr(i);
 
         string cmd = resolve(name);
         if (cmd == "") {
             cout << "Invalid command: " << token << endl;
             continue;
-        }
+        } // ends if
 
         // only restart after game over
         if (game.isGameOver() && cmd != "restart") {
             cout << "Game over. Enter restart to play again." << endl;
             continue;
-        }
+        }//ends if 
 
         if (cmd == "sequence") {
             string filename;
@@ -123,27 +126,31 @@ void CommandParser::parse(istream& in, Game& game) {
                 if (!file) {
                     cout << "Could not open " << filename << endl;
                     break;
-                }
+                } // ends if 
+
                 parse(file, game);
-            }
+            } // ends for
+
             continue;
-        }
+        }//ends if 
 
         string argument;
         if (cmd == "norandom") {
             if (!(in >> argument)) break;
-        } else if (cmd.size() == 1) {
+        } // ends if
+        else if (cmd.size() == 1) {
             argument = cmd;
-        }
+        } // ends elif
 
         // e.g. norandom with a missing file: print the error and keep playing
         try {
             commands[cmd]->execute(game, multiplier, argument, in);
-        } catch (const runtime_error& e) {
+        } // ends try
+        catch (const runtime_error &e) {
             cout << e.what() << endl;
-        }
+        } // ends catch
 
         // redraw once per command
         game.notifyObservers();
-    }
-}
+    }// ends while
+} //ends parse
