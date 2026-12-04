@@ -1,3 +1,5 @@
+// commandparser-impl.cc implements command parsing, including multipliers, prefix matching and sequence files.
+
 module commandparser;
 import <iostream>;
 import <string>;

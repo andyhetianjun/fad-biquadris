@@ -1,3 +1,5 @@
+// textdisplay-impl.cc prints the game as text.
+
 module textdisplay;
 import <iostream>;
 import <string>;
@@ -19,6 +21,7 @@ static void printPair(const string &first, const string& second) {
     cout << second << endl;
 } //end printPair
 
+// Print high score, both players' level/score, boards, next blocks, and game over message
 void TextDisplay::notify(const GameView &view) {
     const PlayerView& p1 = view.players[0];
     const PlayerView& p2 = view.players[1];

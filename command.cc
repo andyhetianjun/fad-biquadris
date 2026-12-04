@@ -11,6 +11,10 @@ using namespace std;
 export class Command {
     public:
     virtual ~Command() = default;
+
+    // multiplier: how many times to repeat
+    // argument: extra text
+    // in: input stream - used if a special action needs to be read after a drop
     virtual void execute(Game& game, int multiplier, const string argument, istream& in) = 0;
 };
 

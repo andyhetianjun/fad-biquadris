@@ -62,6 +62,7 @@ void GraphicsDisplay::drawCell(int left, int x, int y, char type) {
 void GraphicsDisplay::drawLabel(int x, int baseline, const string& text) {
     int width;
 
+    // status line at the top spans the whole window.
     if (baseline == MARGIN) {
         width = WINDOW_WIDTH - x;
     } else {

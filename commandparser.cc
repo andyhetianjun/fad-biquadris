@@ -1,3 +1,5 @@
+// Read commands and run them on the game
+
 export module commandparser;
 import <iostream>;
 import <map>;
@@ -10,9 +12,13 @@ import game;
 using namespace std;
 
 export class CommandParser {
-    TrieNode trie;
-    map<string, unique_ptr<Command>> commands;
+    TrieNode trie;                              // command names, for prefix matching
+    map<string, unique_ptr<Command>> commands;  // full command name -> its Command object
+
+    // fills commands and trie, called by the constructor
     void registerCommands();
+
+    // return the full command name - or "" if it's unknown or ambiguous
     string resolve(const string& token) const;
 
     public:
