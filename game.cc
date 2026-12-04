@@ -20,7 +20,9 @@ export class Game {
     bool gameOver = false;
     int winner = 0;  // 0 means no winner yet, 1 means player1 is the winner, 2 means player2 is the winner
 
-    bool ghostOn = false; // ghost, our extra feature, off by default so core is unchanged
+    // ghost, our extra feature, off by default so core is unchanged
+    // ghost can be toggled for each player, {} starts it as off
+    bool ghostOn[NUMPLAYERS] = {};  
     bool finishDrop();
     void chooseSpecialAction(istream& in);
     void updateHighScore();
