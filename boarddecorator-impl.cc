@@ -7,16 +7,22 @@ import view;
 
 using namespace std;
 
+
+// ctor takes ownership of the board its wrapping unique_ptr cant be copied only moved
+// has to be std::move cause Board::move hides plain move inside the class
 BoardDecorator::BoardDecorator(unique_ptr<Board> board) : wrapped{std::move(board)} {}
 
+// pure virtual dtor still needs a body, default is enough since unique_ptr frees the wrapped board itself
 BoardDecorator::~BoardDecorator() = default;
 
-// Everything returns the method for of the wrapped object.
-
+// moves the wrapped board out to the caller
+// after this wrapped is nullptr so destroying the decorator doesnt take the real board with it
 unique_ptr<Board> BoardDecorator::releaseWrapped() {
     return std::move(wrapped);
 }
 
+// everything below just forwards to the wrapped board
+// so blind and heavy only override what they change and the rest acts like the board underneath
 MoveResult BoardDecorator::move(Direction dir, int multiplier) {
     return wrapped->move(dir, multiplier);
 }
