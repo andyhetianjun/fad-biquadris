@@ -19,6 +19,7 @@ export const int NUMPLAYERS = 2;
 // extra feature: ghost character marks where current block would land
 export const char GHOSTCELL = '.';
 
+export const char BLINDCELL='?';
 
 
 // the Grid uses [y][x], with y increasing upwards and (0,0) is the bottom-left corner
@@ -43,7 +44,7 @@ export struct PlayerView {
 };
 
 export struct GameView {
-    PlayerView players[2];
+    PlayerView players[NUMPLAYERS];
     int highScore = 0;
     int activePlayer = 0;
     bool gameOver = false;
