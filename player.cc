@@ -26,7 +26,7 @@ export struct TurnResult {
 
 
 export class Player {
-    unique_ptr<Board> board; // REMEMBER: lets wrap blind/ heavy here 
+    unique_ptr<Board> board; // can be wrapped in blind/heavy decorators 
     unique_ptr<Level> level; 
     unique_ptr<Block> nextBlock; // shown under board
 
