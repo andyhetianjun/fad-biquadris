@@ -32,13 +32,12 @@ bool BasicBoard::canPlace(const vector<Position>& cells, Position anchor) const 
 }
 
 // start is a copy, so moving it down never moves the real block
-Position BasicBoard::landingPosition(const vector<Position> &cells, Position start)const {
+Position BasicBoard::landingPosition(const vector<Position>& cells, Position start) const {
     while (canPlace(cells, Position{start.x, start.y - 1})) {
         --start.y;
     }
     return start;
 }
-
 
 MoveResult BasicBoard::move(Direction dir, int multiplier) {
     MoveResult result;
@@ -133,9 +132,10 @@ DropResult BasicBoard::drop() {
     }
 
     // Move the block down as far as possible.
-    while (tryMoveDown()) {}
+    while (tryMoveDown()) {
+    }
 
-    int id = nextBlockId++; // This makes sure that every landed block gets a unique ID
+    int id = nextBlockId++;  // This makes sure that every landed block gets a unique ID
 
     int remainingCells = static_cast<int>(currentBlock->getCells().size());
 
@@ -187,10 +187,12 @@ DropResult BasicBoard::clearRows() {
 
             --landed.remainingCells;
 
+            // The entire block has been cleared, so record its level for scoring
+            //  and remove it from landedBlocks.
             if (landed.remainingCells == 0) {
                 result.clearedBlockLevels.push_back(
-                    landed.block->getGeneratedLevel()
-                );
+                    // Record its generated level for scoring purposes
+                    landed.block->getGeneratedLevel());
 
                 landedBlocks.erase(id);
             }
@@ -209,18 +211,21 @@ DropResult BasicBoard::clearRows() {
         }
 
         ++result.rowsCleared;
+        // Do not increment y here since the row shifted down may also be full.
     }
 
     return result;
 }
 
 bool BasicBoard::spawnBlock(unique_ptr<Block> block) {
-    Position spawn{0, SPAWNY};
+    Position spawn{0, SPAWNY};  // Top-left, below the three reserve rows
 
+    // Check if the block can fit at its initial spawn position.
     if (!block || !canPlace(block->getCells(), spawn)) {
-        return false;
+        return false;  // If not, then loss
     }
 
+    // Transfer ownership of the new block to the board.
     currentBlock = std::move(block);
     currentPosition = spawn;
 
@@ -235,7 +240,7 @@ DropResult BasicBoard::dropStar(unique_ptr<Block> block) {
     Position position{BOARDCOLS / 2, SPAWNY};
 
     if (!block || !canPlace(block->getCells(), position)) {
-        return {};  // If this happens, lose. 
+        return {};  // If this happens, lose.
     }
 
     // Move the StarBlock down as far as possible.
@@ -251,8 +256,7 @@ DropResult BasicBoard::dropStar(unique_ptr<Block> block) {
 
     int id = nextBlockId++;
 
-    int remainingCells =
-        static_cast<int>(block->getCells().size());
+    int remainingCells = static_cast<int>(block->getCells().size());
 
     // Record the block's ID in the grid.
     for (const Position& cell : block->getCells()) {
@@ -272,16 +276,20 @@ DropResult BasicBoard::dropStar(unique_ptr<Block> block) {
 }
 
 bool BasicBoard::tryMoveDown() {
+    // Safeguard
     if (!currentBlock) {
         return false;
     }
 
+    // Candidate position one row below the current position.
     Position candidate{currentPosition.x, currentPosition.y - 1};
 
+    // Check if downword movement is valid
     if (!canPlace(currentBlock->getCells(), candidate)) {
         return false;
     }
 
+    // Move the block down without triggering any heaviness effects.
     currentPosition = candidate;
     return true;
 }
@@ -300,16 +308,15 @@ BoardView BasicBoard::draw() const {
         }
     }
 
-    if (currentBlock) { 
+    if (currentBlock) {
+        // ghost of where the current block would land if dropped
+        Position ghost = landingPosition(currentBlock->getCells(), currentPosition);
 
-        //ghost of where the current block would land if dropped
-        Position ghost =landingPosition(currentBlock->getCells(), currentPosition);
-
-        for (const Position &cell : currentBlock->getCells()) {
+        for (const Position& cell : currentBlock->getCells()) {
             result.cells[ghost.y + cell.y][ghost.x + cell.x] = GHOSTCELL;
         }
         // real block is drawn after ghost so it wins in case of overlap
-        for (const Position &cell : currentBlock->getCells()) {
+        for (const Position& cell : currentBlock->getCells()) {
             int x = currentPosition.x + cell.x;
             int y = currentPosition.y + cell.y;
 
