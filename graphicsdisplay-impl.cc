@@ -35,7 +35,7 @@ int colourFor(char type) {
             return Xwindow::Magenta;
         case '*':
             return Xwindow::Brown;
-        case '?':
+        case BLINDCELL:
             return Xwindow::Black;  // blind
         default:
             return Xwindow::White;  // empty

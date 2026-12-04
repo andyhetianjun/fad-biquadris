@@ -12,7 +12,7 @@ import view;
 using namespace std;
 
 export class Game {
-    Player players[2];  // 2 player game
+    Player players[NUMPLAYERS];  // 2 player game
     vector<Observer*> observers;  // the observers are not owned by Game. Displays must be alive when Game uses
 
     int activePlayer = 0;  // tracks whose turn it currently is. 0 is player1, 1 is player2
@@ -54,4 +54,4 @@ export class Game {
     int getWinner() const;
 
     int getHighScore() const;
-};
+}; // end game class

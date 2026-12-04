@@ -6,7 +6,7 @@ import view;
 using namespace std;
 
 // prints two strings side by side with consistent spacing.
-static void printPair(const string& first, const string& second) {
+static void printPair(const string &first, const string& second) {
     const int columnWidth = BOARDCOLS + 6;  // margin of at least 6
 
     cout << first;
@@ -14,12 +14,12 @@ static void printPair(const string& first, const string& second) {
     // pad the first column so the second column stays aligned
     for (int i = first.size(); i < columnWidth; ++i) {
         cout << ' ';
-    }
+    }// end for 
 
     cout << second << endl;
-}
+} //end printPair
 
-void TextDisplay::notify(const GameView& view) {
+void TextDisplay::notify(const GameView &view) {
     const PlayerView& p1 = view.players[0];
     const PlayerView& p2 = view.players[1];
 
@@ -28,7 +28,7 @@ void TextDisplay::notify(const GameView& view) {
 
     if (!view.gameOver) {
         cout << "Active Player: " << view.activePlayer + 1 << endl;
-    }
+    } // end if
 
     cout << endl;
 
@@ -50,10 +50,10 @@ void TextDisplay::notify(const GameView& view) {
         for (int x = 0; x < BOARDCOLS; ++x) {
             row1 += p1.board.cells[y][x];
             row2 += p2.board.cells[y][x];
-        }
+        } // end inner for
 
         printPair(row1, row2);
-    }
+    } // end outer for 
 
     printPair(border, border);
 
@@ -64,26 +64,26 @@ void TextDisplay::notify(const GameView& view) {
     const int previewWidth = 4;
     const int previewHeight = 2;
 
-    string previews[2][previewHeight];  // 2 previews, each preview is 2x4.
+    string previews[NUMPLAYERS][previewHeight];  // 2 previews, each preview is 2x4.
 
-    for (int p = 0; p < 2; ++p) {
+    for (int p = 0; p < NUMPLAYERS; ++p) {
         // initialize each preview with empty spaces
         for (int y = 0; y < previewHeight; ++y) {
             previews[p][y] = string(previewWidth, ' '); // 2 rows of 4 spaces
-        }
+        } // end  inner for 
 
         // draw the next block into its preview
         for (const auto& cell : view.players[p].nextCells) {
             // replace the empty space with the block's char
             previews[p][cell.y][cell.x] = view.players[p].nextType;
-        }
-    }
+        } // end inner for 
+    }// end  outer for
 
     printPair("Next:", "Next:");
 
     for (int y = previewHeight - 1; y >= 0; --y) {
         printPair(previews[0][y], previews[1][y]);
-    }
+    } // end for 
 
     // Display the final result when the game ends
     if (view.gameOver) {
@@ -95,7 +95,7 @@ void TextDisplay::notify(const GameView& view) {
         }
 
         cout << "Enter restart to play again or Ctrl+D to exit." << endl;
-    }
+    } // end if 
 
     cout << endl;
-}
+} // end notify
