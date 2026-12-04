@@ -51,6 +51,10 @@ void CommandParser::registerCommands() {
     commands["restart"] = make_unique<Restart>();
     trie.insert("restart");
 
+    // ghost
+    commands["ghost"] = make_unique<ToggleGhost>();
+    trie.insert("ghost");
+
     // sequence, do the trie only becuase the parser handles sequence by itself (note, circular dependency)
     trie.insert("sequence");
 
