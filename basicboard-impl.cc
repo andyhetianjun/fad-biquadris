@@ -7,17 +7,21 @@ import block;
 import view;
 import board;
 
+// anchor is the absolute bottom-left cell coord of the Block's bounding rectangle
+// cells contains four cell coordinates relative to the anchor.
+// --> This choice promotes high cohesion and low coupling.
+//     Block only needs to manage its shape/rotation and BasicBoard manages its location.
 bool BasicBoard::canPlace(const std::vector<Position>& cells, Position anchor) const {
+    // Calculate each cell's absolute position
     for (const Position& cell : cells) {
         int x = anchor.x + cell.x;
         int y = anchor.y + cell.y;
 
-        if (x < 0 || x >= BOARDCOLS ||
-            y < 0 || y >= BOARDROWS) {
+        if (x < 0 || x >= BOARDCOLS || y < 0 || y >= BOARDROWS) {  // Outside the grid
             return false;
         }
 
-        if (grid[y][x] != 0) {
+        if (grid[y][x] != 0) {  // Overlapping with another block
             return false;
         }
     }
@@ -28,13 +32,16 @@ bool BasicBoard::canPlace(const std::vector<Position>& cells, Position anchor) c
 MoveResult BasicBoard::move(Direction dir, int multiplier) {
     MoveResult result;
 
+    // Safeguard
     if (!currentBlock || multiplier <= 0) {
         return result;
     }
 
+    // Change in direction
     int dx = 0;
     int dy = 0;
 
+    // Uses our enum :)
     switch (dir) {
         case Direction::Left:
             dx = -1;
@@ -47,20 +54,20 @@ MoveResult BasicBoard::move(Direction dir, int multiplier) {
             break;
     }
 
+    // Checks if the movement is valid.
     for (int i = 0; i < multiplier; ++i) {
-        Position candidate{
-            currentPosition.x + dx,
-            currentPosition.y + dy};
+        Position candidate{currentPosition.x + dx, currentPosition.y + dy};
 
         if (!canPlace(currentBlock->getCells(), candidate)) {
             break;
         }
 
+        // Moves the block every iteration so it goes all the way until it can't (for multipliers)
         currentPosition = candidate;
         result.moved = true;
     }
 
-    // heaviness for blocks generated at levels 3 and 4.
+    // Heaviness for blocks is generated at levels 3 and 4.
     if (currentBlock->isHeavy()) {
         if (tryMoveDown()) {
             result.moved = true;
@@ -73,20 +80,23 @@ MoveResult BasicBoard::move(Direction dir, int multiplier) {
 MoveResult BasicBoard::rotate(Rotation dir, int multiplier) {
     MoveResult result;
 
+    // Safeguard
     if (!currentBlock || multiplier <= 0) {
         return result;
     }
 
+    // enum
     bool clockwise = (dir == Rotation::Clockwise);
 
+    // Checks if the rotation is valid
     for (int i = 0; i < multiplier; ++i) {
-        std::vector<Position> candidate =
-            currentBlock->rotatedCells(clockwise);
+        std::vector<Position> candidate = currentBlock->rotatedCells(clockwise);
 
         if (!canPlace(candidate, currentPosition)) {
             break;
         }
 
+        // Rotates the block every iteration until it can't (for multipliers)
         if (clockwise) {
             currentBlock->rotateCW();
         } else {
@@ -96,6 +106,7 @@ MoveResult BasicBoard::rotate(Rotation dir, int multiplier) {
         result.moved = true;
     }
 
+    // Heaviness for blocks is generated at levels 3 and 4.
     if (currentBlock->isHeavy()) {
         if (tryMoveDown()) {
             result.moved = true;
@@ -107,7 +118,7 @@ MoveResult BasicBoard::rotate(Rotation dir, int multiplier) {
 
 DropResult BasicBoard::drop() {
     if (!currentBlock) {
-        return {};
+        return {};  // Return default member values
     }
 
     // Move the block down as far as possible.
@@ -126,12 +137,11 @@ DropResult BasicBoard::drop() {
     }
 
     // Transfer ownership to landedBlocks.
-    landedBlocks.emplace(
-        id,
-        LandedBlock{std::move(currentBlock), remainingCells}
-    );
+    landedBlocks.emplace(id, LandedBlock{std::move(currentBlock), remainingCells});
 
+    // Check if the drop resulted in any cleared rows
     DropResult result = clearRows();
+
     result.placed = true;
 
     return result;

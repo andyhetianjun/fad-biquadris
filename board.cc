@@ -52,21 +52,34 @@ export class Board {
 
     // Place the current block and clear rows
     virtual DropResult drop() = 0;
+    // Clears completed rows and reports which blocks were fully removed so Player
+    //  can calculate score.
     virtual DropResult clearRows() = 0;
 
+    // Places a new active block at the starting position.
+    // Returns false if the block cannot fit.
     virtual bool spawnBlock(std::unique_ptr<Block> block) = 0;
+
+    // Replaces the current active block without affecting the next block.
+    // This is used for Force and block replacement commands (e.g. for testing)
+    // Returns false if the replacement block cannot fit at its starting position.
     virtual bool replaceCurrentBlock(std::unique_ptr<Block> block) = 0;
 
     // Drops the StarBlock for level 4
     virtual DropResult dropStar(std::unique_ptr<Block> block) = 0;
 
-    // Move down one cell without triggering heaviness. 
-    // This should be used internally by Heavy.
+    // Try to move down one cell without triggering special effects.
+    // This is used to apply both level3/4 heaviness and Heavy special action.
+    // Returns true if the movement succeeds.
     virtual bool tryMoveDown() = 0;
 
     // Return a snapshot for display without exposing internal board state.
     virtual BoardView draw() const = 0;
 
-    // returns ownership of the inner board. A physical board returns nullptr
+    // Transfers ownership of the wrapped board to the caller.
+    // BasicBoard returns nullptr because it wraps nothing.
+    // This allows temporary decorators to be removed without losing the board state.
+    // i.e. Player can unwrap decorators without knowing their concrete types.
+    // This promotes low coupling and resilience to change!
     virtual std::unique_ptr<Board> releaseWrapped();
 };

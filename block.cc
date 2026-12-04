@@ -22,11 +22,15 @@ export class Block {
    public:
     Block(char type, int generatedLevel, vector<Position> cells, bool heavy);
     virtual ~Block() = default;
+
+    // Rotate the cell clockwise
     void rotateCW();
+    // Rotate the cell counterclockwise
     void rotateCCW();
 
-    // rotatedCells allows BasicBoard to check potential collisions.
-    vector<Position> rotatedCells(bool clockwise) const;  // const so to not modify the original block  
+    // rotatedCells simply calculates the rotated shape.
+    // It allows BasicBoard to check potential collisions.
+    vector<Position> rotatedCells(bool clockwise) const;
 
     char getType() const;
     int getGeneratedLevel() const;

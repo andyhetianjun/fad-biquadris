@@ -24,6 +24,8 @@ std::vector<Position> Block::rotatedCells(bool clockwise) const {
     int width = 0;
     int height = 0;
 
+    // Determine the dimensions of the block's bounding rectangle
+    // (Coordinates are 0-based. Dimensions are 1-based)
     for (const Position& cell : cells) {
         if (cell.x + 1 > width) width = cell.x + 1;
         if (cell.y + 1 > height) height = cell.y + 1;
@@ -31,6 +33,8 @@ std::vector<Position> Block::rotatedCells(bool clockwise) const {
 
     std::vector<Position> result;
 
+    // Rotate each cell by 90 degrees while preserving the bottom-left corner
+    //  of the bounding rectangle.
     for (const Position& cell : cells) {
         if (clockwise) {
             result.push_back({cell.y, width - 1 - cell.x});
